@@ -34,9 +34,9 @@ backup_retention_days: 30
 
 snapshot_keep: 7
 
-# Admin SSH source. "x.x.x.x/32" = replace with your current public IP.
+# Admin SSH source. Set to your current public IP (curl ifconfig.me).
 # The playbooks refuse to open 0.0.0.0/0 for SSH.
-admin_cidr: "0.0.0.0/0"          # TODO: lock down before first real run
+admin_cidr: "163.5.3.68/32"
 
 common_tags:
   Project: "{{ project }}"
