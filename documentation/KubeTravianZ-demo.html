@@ -840,7 +840,11 @@ kubectl port-forward svc/tz-web 8082:80  # bypass ingress for testing</pre>
   (cp-1 included via a control-plane toleration), plus a cluster-agent for K8s-level metrics.
   Site note: our account is on <b>US5</b> (<code>us5.datadoghq.com</code>) — if the agent 403s,
   the site value is wrong, not the key. Dashboards: host CPU/RAM/disk/network, container
-  metrics, log streams. TODO: create monitors — pods-down per Deployment, cron heartbeat silence (>3 min no ticks), node CPU > 70%, TLS cert expiry, MariaDB replica lag once the replica ships.
+  metrics, log streams. TODO: create monitors — pods-down per Deployment, cron heartbeat silence (>3 min no ticks), node CPU > 70%, TLS cert expiry, MariaDB replica lag once the replica ships.<br>
+  MariaDB widgets (verified working): <code>mysql.queries</code> (queries/sec),
+  <code>mysql.performance.threads_connected</code> (connections),
+  <code>mysql.innodb.buffer_pool_utilization</code> (memory). Query from
+  <code>agent check mysql</code> output, never from memory.
   Free tier: 5 hosts, 1-day retention — sized for the demo, not history.</p>
 </div>
 
