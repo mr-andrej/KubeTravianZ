@@ -252,8 +252,59 @@
 </table>
 </div>
 
+<!-- ============================ PIPELINES ============================ -->
+<h2>5. The pipelines — what runs when you push code</h2>
+<div class="card">
+  <p>Three GitHub Actions workflows watch the repository. Each answers a different question,
+  and each failed at least once during development — catching real bugs before they reached the cluster.</p>
+
+  <h3>Pipeline A — <code>Quality</code> <span class="badge">on every push &amp; PR</span></h3>
+  <div class="pipeline">
+    <div class="pstep"><h4>Checkout</h4><p>Repo at the pushed commit (master, test, or feature/*)</p></div>
+    <span class="parrow">→</span>
+    <div class="pstep"><h4>PHP lint</h4><p><code>php -l</code> on all ~600 tracked .php/.tpl files, PHP 8.3 / 8.4 / 8.5 matrix</p></div>
+    <span class="parrow">→</span>
+    <div class="pstep"><h4>Tests</h4><p>Zero-dependency unit + regression tests; shell contract tests</p></div>
+    <span class="parrow">→</span>
+    <div class="pstep"><h4>Compose check</h4><p><code>docker compose config</code> must validate</p></div>
+  </div>
+  <p><i>Question answered: "is the code syntactically and functionally sane?"</i>
+  Real catch: it flagged our Helm config template as invalid PHP — because it contains
+  <code>{{ }}</code> placeholders. Fix: exclude generator templates, lint the rendered output instead.</p>
+
+  <h3>Pipeline B — <code>Helm chart</code> <span class="badge">on changes under deploy/</span></h3>
+  <div class="pipeline">
+    <div class="pstep"><h4>helm lint</h4><p>Chart structure and values valid?</p></div>
+    <span class="parrow">→</span>
+    <div class="pstep"><h4>helm template</h4><p>Render all manifests with real values</p></div>
+    <span class="parrow">→</span>
+    <div class="pstep"><h4>php -l on rendered config</h4><p>The generated config.php must be valid PHP after substitution</p></div>
+    <span class="parrow">→</span>
+    <div class="pstep"><h4>Secret guard</h4><p>No hardcoded passwords may appear in templates</p></div>
+  </div>
+  <p><i>Question answered: "can Kubernetes actually consume what we're shipping?"</i></p>
+
+  <h3>Pipeline C — <code>Image</code> <span class="badge">on master &amp; test</span></h3>
+  <div class="pipeline">
+    <div class="pstep"><h4>buildx + QEMU</h4><p>Docker build for linux/amd64 (and arm64 kept ready)</p></div>
+    <span class="parrow">→</span>
+    <div class="pstep"><h4>Push to GHCR</h4><p><code>ghcr.io/mr-andrej/travianz</code>, tags: branch name + commit sha</p></div>
+    <span class="parrow">→</span>
+    <div class="pstep"><h4>Deploy</h4><p><code>helm upgrade</code> with the sha tag pulls the new image onto the cluster</p></div>
+  </div>
+  <p><i>Question answered: "is there a runnable, versioned artifact of this exact commit?"</i>
+  The sha tag matters: <code>latest</code>-style tags let nodes run a stale cached image;
+  a commit tag is unambiguous.</p>
+
+  <h3>End-to-end flow</h3>
+  <pre>git push ──▶ CI tests ──▶ image built ──▶ registry ──▶ helm upgrade ──▶ rolling update on AWS
+ (feature/*)   (minutes)     (amd64)       (GHCR)        (kubectl)      (players never notice)</pre>
+  <p>Today the last step is manual (<code>helm upgrade</code>). The next milestone is <b>ArgoCD</b>:
+  the cluster watches git and applies changes itself — "GitOps": the repo IS the deployment.</p>
+</div>
+
 <!-- ============================ CONCEPTS ============================ -->
-<h2>5. Concepts &amp; terms (demo vocabulary)</h2>
+<h2>6. Concepts &amp; terms (demo vocabulary)</h2>
 <div class="card grid2">
   <dl class="term">
     <dt>Container / Image</dt><dd>A packaged app + dependencies. Image = the recipe, container = the running instance.</dd>
@@ -283,7 +334,7 @@
 </div>
 
 <!-- ============================ VM JUSTIFICATION ============================ -->
-<h2>6. Why these VMs? (m7i-flex.large)</h2>
+<h2>7. Why these VMs? (m7i-flex.large)</h2>
 <div class="card">
   <p><b>Requirement:</b> 3 EC2 instances, one per availability zone. Budget: $200 credits for the semester.</p>
   <table>
@@ -298,7 +349,7 @@
 </div>
 
 <!-- ============================ WAR STORIES ============================ -->
-<h2>7. Lessons from the trenches (demo talking points)</h2>
+<h2>8. Lessons from the trenches (demo talking points)</h2>
 <div class="card story">
   <ul>
     <li><b>The login that could never work:</b> upstream's CSRF check expected a token the form never rendered. Found by actually logging in, fixed with one hidden input.</li>
@@ -311,7 +362,7 @@
 </div>
 
 <!-- ============================ STATUS ============================ -->
-<h2>8. Status &amp; next steps</h2>
+<h2>9. Status &amp; next steps</h2>
 <div class="card">
   <table>
     <tr><th>Done ✅</th><th>Next ⏳</th></tr>
@@ -319,12 +370,15 @@
       <td>
         Game running locally (compose) and in minikube · CI/CD green (lint, tests, image) ·
         AWS foundation fully automated · Kubernetes cluster 3/3 Ready ·
-        Game deployed: DB seeded by init Job, cron ticking, served on both Elastic IPs
+        <b>Game live on AWS</b>: DB seeded by init Job, cron ticking every 60 s,
+        login verified through the Elastic IPs (ingress + hosts-file for now) ·
+        EFS shared locks, local-path DB volume
       </td>
       <td>
-        OVH domain → EIPs + Let's Encrypt TLS · ArgoCD GitOps · dex/Keycloak SSO ·
-        Datadog dashboards · MariaDB replica (2nd AZ) + failover drill ·
-        backup/restore drill · k6 load test vs HPA · teardown/rebuild rehearsal
+        OVH domain → EIPs + Let's Encrypt TLS (replaces hosts-file) · ArgoCD GitOps ·
+        dex/Keycloak SSO · Datadog dashboards · MariaDB replica (2nd AZ) + failover drill ·
+        backup/restore drill · k6 load test vs HPA · EBS CSI for zonal DB volumes ·
+        teardown/rebuild rehearsal
       </td>
     </tr>
   </table>
