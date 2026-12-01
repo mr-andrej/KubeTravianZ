@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KubeTravianZ — Project Overview</title>
+<link rel="stylesheet" href="../gpack/travian_default/travian.css">
+<style>
+  :root {
+    --tz-green: #6fa31f;
+    --tz-green-dark: #4d7514;
+    --tz-brown: #5d4b2f;
+    --tz-parchment: #fdf8e7;
+    --tz-paper: #f8f0d8;
+    --tz-ink: #3a3226;
+    --tz-accent: #b8860b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Verdana, Arial, sans-serif;
+    background: #efe6c8;
+    color: var(--tz-ink);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .hero {
+    position: relative;
+    background: url('../gpack/travian_default/images/artwork1-ltr.jpg') center/cover no-repeat;
+    min-height: 300px;
+    display: flex;
+    align-items: flex-end;
+  }
+  .hero-overlay {
+    width: 100%;
+    background: linear-gradient(transparent, rgba(30,22,10,.85));
+    padding: 60px 5% 24px;
+    color: #fff;
+  }
+  .hero h1 { margin: 0; font-size: 2.4em; text-shadow: 2px 2px 4px #000; }
+  .hero p  { margin: 4px 0 0; font-size: 1.05em; color: #ffe9a8; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 60px; }
+  h2 {
+    color: var(--tz-green-dark);
+    border-bottom: 3px solid var(--tz-green);
+    padding-bottom: 6px;
+    margin-top: 42px;
+    font-size: 1.5em;
+  }
+  h3 { color: var(--tz-brown); margin-bottom: 6px; }
+  .card {
+    background: var(--tz-parchment);
+    border: 1px solid #d9cba3;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 14px 0;
+    box-shadow: 0 2px 4px rgba(93,75,47,.15);
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  @media (max-width: 800px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+  table { width: 100%; border-collapse: collapse; background: #fffdf5; }
+  th, td { border: 1px solid #ddd0ae; padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--tz-paper); color: var(--tz-brown); }
+  code, .code {
+    font-family: Consolas, monospace;
+    background: #efe5c5;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: .92em;
+  }
+  pre {
+    background: #2b2b2b;
+    color: #e8e8e8;
+    padding: 14px 16px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: .85em;
+  }
+  pre .c { color: #999; }
+  .pipeline { display: flex; flex-wrap: wrap; gap: 0; align-items: stretch; margin: 18px 0; }
+  .pstep {
+    flex: 1 1 150px;
+    background: var(--tz-paper);
+    border: 2px solid var(--tz-green);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin: 4px;
+    position: relative;
+  }
+  .pstep h4 { margin: 0 0 4px; color: var(--tz-green-dark); font-size: .95em; }
+  .pstep p { margin: 0; font-size: .82em; }
+  .parrow { align-self: center; font-size: 1.6em; color: var(--tz-green-dark); margin: 0 2px; }
+  .arch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
+  .anode {
+    border: 2px solid #b9a06a;
+    border-radius: 8px;
+    background: #fffdf5;
+    padding: 10px;
+    text-align: center;
+  }
+  .anode .big { font-size: 1.7em; }
+  .anode h4 { margin: 4px 0 2px; color: var(--tz-brown); }
+  .anode p { margin: 0; font-size: .8em; }
+  .badge {
+    display: inline-block;
+    background: var(--tz-green);
+    color: #fff;
+    border-radius: 10px;
+    padding: 1px 9px;
+    font-size: .78em;
+    margin-left: 6px;
+  }
+  .badge.planned { background: #b8860b; }
+  .term dt { font-weight: bold; color: var(--tz-brown); margin-top: 8px; }
+  .term dd { margin-left: 18px; margin-bottom: 4px; }
+  .kpi { text-align: center; }
+  .kpi .n { font-size: 2em; font-weight: bold; color: var(--tz-green-dark); display: block; }
+  .foot {
+    background: url('../gpack/travian_default/images/footer_background.gif') repeat-x bottom;
+    text-align: center;
+    padding: 40px 20px 70px;
+    color: var(--tz-brown);
+    font-size: .85em;
+  }
+  .foot img { vertical-align: middle; margin: 0 6px; }
+  .story { border-left: 4px solid var(--tz-accent); padding-left: 14px; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-overlay">
+    <h1>KubeTravianZ</h1>
+    <p>A classic TravianZ game server running on a self-built Kubernetes cluster on AWS.<br>
+       School project — built, automated and documented end to end.</p>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- ============================ BIG PICTURE ============================ -->
+<h2>1. What is this project?</h2>
+<div class="card">
+  <p><b>Goal:</b> take <b>TravianZ</b>, an open-source PHP browser game (a Travian clone from 2010-era code),
+  and run it properly in the cloud: on a Kubernetes cluster we build ourselves from bare AWS virtual machines,
+  with automation everywhere, monitoring, security best practices, and a student budget.</p>
+  <p><b>The twist that makes it interesting:</b> this game was written for a single cheap shared host in 2010.
+  Everything modern — multiple servers, containers, self-healing, GitOps — had to be <i>adapted around</i> a
+  legacy application that assumes it owns the whole machine.</p>
+  <div class="grid3" style="margin-top:14px;">
+    <div class="kpi"><span class="n">3</span>EC2 VMs, one per AZ</div>
+    <div class="kpi"><span class="n">1.32.8</span>Kubernetes version</div>
+    <div class="kpi"><span class="n">100%</span>Ansible/Helm automated</div>
+  </div>
+</div>
+
+<div class="pipeline">
+  <div class="pstep"><h4>1. Local dev</h4><p>docker compose: PHP&nbsp;8.3 + MariaDB + phpMyAdmin. Game installed and playable on localhost.</p></div>
+  <span class="parrow">→</span>
+  <div class="pstep"><h4>2. Package</h4><p>Docker image (multi-arch), Helm chart, idempotent DB init script replacing the browser wizard.</p></div>
+  <span class="parrow">→</span>
+  <div class="pstep"><h4>3. CI/CD</h4><p>GitHub Actions: lint, tests, chart render, image build → GHCR registry. master + test branches.</p></div>
+  <span class="parrow">→</span>
+  <div class="pstep"><h4>4. AWS foundation</h4><p>Ansible: VPC, subnets, security groups, IAM, 3 EC2 + Elastic IPs, EFS, S3, snapshots.</p></div>
+  <span class="parrow">→</span>
+  <div class="pstep"><h4>5. Kubernetes</h4><p>Kubespray installs the cluster on the 3 VMs (1 control plane + 2 workers).</p></div>
+  <span class="parrow">→</span>
+  <div class="pstep"><h4>6. Deploy game</h4><p>helm install: init Job seeds the database, web pods serve, cron pod ticks the game forward.</p></div>
+</div>
+
+<!-- ============================ GAME ARCHITECTURE ============================ -->
+<h2>2. The game itself (simplified architecture)</h2>
+<div class="card">
+  <p>TravianZ is a <b>classic PHP monolith</b> — the same shape as thousands of 2005-2015 web apps:</p>
+  <div class="arch">
+    <div class="anode"><span class="big">🌐</span><h4>PHP 8.3 + Apache</h4><p>~40 page files (dorf1.php, build.php…). Each request runs the full app. No framework, templates with inline PHP.</p></div>
+    <div class="anode"><span class="big">🗄️</span><h4>MariaDB</h4><p>82 tables hold ALL state: villages, troops, movements, reports, users. The app is a thin shell over SQL.</p></div>
+    <div class="anode"><span class="big">⏰</span><h4>cron.php</h4><p>The heartbeat. Every 60 s it advances the world: battles, builds, training. If cron stops, the game freezes.</p></div>
+  </div>
+  <table>
+    <tr><th>Legacy assumption</th><th>Why it fights Kubernetes</th><th>Our answer</th></tr>
+    <tr><td>One machine, files on disk</td><td>Many pods = many disks; game state desyncs</td><td>Stateless image; only DB + one shared volume matter</td></tr>
+    <tr><td>Config written by an install wizard</td><td>Wizards don't exist in GitOps</td><td><code>config.php</code> rendered from a template in git, mounted as a Secret</td></tr>
+    <tr><td>Browser clicks to install (DB setup)</td><td>No humans in a cluster bootstrap</td><td><code>scripts/install_cli.php</code> — idempotent init Job</td></tr>
+    <tr><td>PHP sessions per server disk</td><td>User may land on another pod next request</td><td>Sticky sessions at the ingress (cookie affinity)</td></tr>
+    <tr><td>File locks (<code>flock</code>) for the cron mutex</td><td>Locks only work on a shared filesystem</td><td>One EFS volume (RWX) mounted by web + cron pods</td></tr>
+    <tr><td>Cron + web same user on one OS</td><td>Different containers, permission mismatches</td><td>Everything runs as UID 33 (www-data), fsGroup enforced</td></tr>
+  </table>
+</div>
+
+<!-- ============================ DEPLOYMENT ARCHITECTURE ============================ -->
+<h2>3. Deployment architecture (AWS)</h2>
+<div class="card">
+  <pre>                           ┌─────────────────────────── AWS eu-west-3 (Paris) ───────────────────────────┐
+   Players                   │  VPC 10.0.0.0/16                                                          │
+     │                       │                                                                           │
+     │ HTTPS :443            │   ┌─ AZ-a ──────────┐  ┌─ AZ-b ──────────┐  ┌─ AZ-c ──────────┐          │
+     ▼                       │   │ cp-1            │  │ worker-1        │  │ worker-2        │          │
+  Elastic IPs ───────────────┼──▶│ control plane   │  │ ingress :80/443 │  │ ingress :80/443 │          │
+  15.236.48.4                │   │ etcd, apiserver │  │ EIP-1           │  │ EIP-2           │          │
+  13.39.129.74               │   │                 │  │ web pods, cron, │  │ web pods,       │          │
+                             │   │                 │  │ MariaDB primary │  │ MariaDB replica │          │
+                             │   └─────────────────┘  └────────┬────────┘  └────────┬────────┘          │
+                             │                                 │                    │                   │
+                             │                     EFS (RWX locks) ◀──── shared ────┘                   │
+                             │                     S3 (nightly mysqldump)   DLM (EBS snapshots)         │
+                             └───────────────────────────────────────────────────────────────────────────┘</pre>
+  <div class="grid2">
+    <div>
+      <h3>Network &amp; security</h3>
+      <ul>
+        <li>Dedicated VPC, 3 public subnets (1 VM per AZ)</li>
+        <li>Security groups: <b>default-deny</b>, explicit ports only (80/443 world, SSH+6443 admin IP only)</li>
+        <li>IAM user, never root; least-privilege policy (region-locked, project-prefix ARNs)</li>
+        <li>No AWS Load Balancer (~$18/mo saved): nginx ingress binds host ports on the workers' Elastic IPs</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Kubernetes workloads</h3>
+      <ul>
+        <li><b>Deployment web</b> ×2-4 (HPA): PHP/Apache game</li>
+        <li><b>Deployment cron</b> ×1: game heartbeat loop</li>
+        <li><b>StatefulSet MariaDB</b>: database on a volume</li>
+        <li><b>Job db-init</b>: one-shot installer (idempotent)</li>
+        <li><b>DaemonSet ingress-nginx</b>: entrypoint on both workers</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ TOOLBOX ============================ -->
+<h2>4. The toolbox — what each tool is for</h2>
+<div class="card">
+<table>
+  <tr><th>Tool</th><th>What it is</th><th>What we use it for</th></tr>
+  <tr><td><b>Docker</b></td><td>Container engine: packages an app + its environment into one image</td><td>Local dev stack; the production game image</td></tr>
+  <tr><td><b>docker compose</b></td><td>Multi-container local runner</td><td>PHP + MariaDB + phpMyAdmin on localhost with one command</td></tr>
+  <tr><td><b>GitHub Actions</b></td><td>CI/CD runners in the cloud</td><td>On every push: PHP lint, tests, Helm lint, multi-arch image build → registry</td></tr>
+  <tr><td><b>GHCR</b></td><td>GitHub's container registry</td><td>Stores the built game images (<code>ghcr.io/mr-andrej/travianz</code>)</td></tr>
+  <tr><td><b>Ansible</b></td><td>Automation over SSH/YAML, idempotent</td><td>Builds ALL of AWS: VPC, SGs, IAM, EC2, EFS, S3. Teardown = one command</td></tr>
+  <tr><td><b>Kubespray</b></td><td>An official collection of Ansible playbooks that installs production Kubernetes on plain VMs</td><td>Turns our 3 Ubuntu VMs into a working cluster (apiserver, etcd, containerd, calico network). It is the "install wizard" for Kubernetes itself</td></tr>
+  <tr><td><b>Kubernetes (K8s)</b></td><td>Container orchestrator: schedules, restarts, scales containers across machines</td><td>Runs the game with self-healing and rolling updates</td></tr>
+  <tr><td><b>Helm</b></td><td>Package manager for Kubernetes (templates + values)</td><td>Our chart deploys web/cron/MariaDB/init as one unit; also installs ingress-nginx, cert-manager, EFS driver</td></tr>
+  <tr><td><b>ingress-nginx</b></td><td>HTTP router at the cluster edge</td><td>Routes traffic by hostname; sticky sessions for the game</td></tr>
+  <tr><td><b>cert-manager</b></td><td>Automatic TLS certificates (Let's Encrypt)</td><td>Free HTTPS for the game domain <span class="badge planned">planned</span></td></tr>
+  <tr><td><b>EFS</b></td><td>AWS managed NFS (shared filesystem)</td><td>The one shared volume for cron lock files across pods</td></tr>
+  <tr><td><b>S3 + DLM</b></td><td>Object storage + snapshot scheduler</td><td>Nightly database dumps and disk snapshots</td></tr>
+  <tr><td><b>ArgoCD</b></td><td>GitOps: cluster auto-syncs to git</td><td>Deployments become pull-requests <span class="badge planned">planned</span></td></tr>
+  <tr><td><b>dex + Keycloak</b></td><td>SSO (single sign-on)</td><td>One login for all admin UIs <span class="badge planned">planned</span></td></tr>
+  <tr><td><b>Datadog</b></td><td>Monitoring SaaS (free tier)</td><td>Dashboards + alerts (teacher requirement) <span class="badge planned">planned</span></td></tr>
+</table>
+</div>
+
+<!-- ============================ CONCEPTS ============================ -->
+<h2>5. Concepts &amp; terms (demo vocabulary)</h2>
+<div class="card grid2">
+  <dl class="term">
+    <dt>Container / Image</dt><dd>A packaged app + dependencies. Image = the recipe, container = the running instance.</dd>
+    <dt>Pod</dt><dd>Smallest K8s unit: one or more containers sharing network/storage. Our web pod = one Apache/PHP container.</dd>
+    <dt>Deployment</dt><dd>K8s object keeping N identical pods alive, with rolling updates. Used for stateless web + cron.</dd>
+    <dt>StatefulSet</dt><dd>Like a Deployment but with stable identity + attached storage. Used for MariaDB (data must follow the pod).</dd>
+    <dt>DaemonSet</dt><dd>One pod per node. Used for ingress-nginx (must listen on every worker's port 80/443).</dd>
+    <dt>Job</dt><dd>Run-once pod. Our db-init seeds the database on first install, then exits.</dd>
+    <dt>Service</dt><dd>Stable internal DNS name + IP for a set of pods (<code>tz-mariadb-primary</code>).</dd>
+    <dt>Ingress</dt><dd>HTTP routing rules into the cluster (hostname → Service), handled by ingress-nginx.</dd>
+    <dt>PVC / StorageClass</dt><dd>PersistentVolumeClaim = a pod's request for disk. StorageClass = which storage backend answers (EFS, local disk).</dd>
+    <dt>RWX volume</dt><dd>ReadWriteMany: one volume mounted by several pods at once. Only EFS/NFS-style storage can do this.</dd>
+  </dl>
+  <dl class="term">
+    <dt>ConfigMap / Secret</dt><dd>K8s objects injecting config files/env into pods. config.php comes from a Secret (it contains the DB password).</dd>
+    <dt>HPA</dt><dd>Horizontal Pod Autoscaler: adds web pods when CPU &gt; 70%.</dd>
+    <dt>Sticky sessions</dt><dd>Ingress sends the same player to the same pod (PHP sessions live on pod disk).</dd>
+    <dt>Helm chart</dt><dd>Templated bundle of K8s manifests + default values = installable package.</dd>
+    <dt>CI/CD</dt><dd>Continuous Integration (test on every push) / Continuous Delivery (build &amp; publish artifacts automatically).</dd>
+    <dt>GitOps</dt><dd>Git is the source of truth; the cluster converges to it (ArgoCD watches the repo).</dd>
+    <dt>VPC / Subnet / AZ</dt><dd>Virtual Private Cloud = our isolated network. Subnet = a slice inside one Availability Zone (datacenter).</dd>
+    <dt>Security group</dt><dd>Per-VM firewall. Ours start deny-all; every port is opened explicitly.</dd>
+    <dt>Elastic IP</dt><dd>A public IP we own and can re-attach. The game's permanent address even if VMs are replaced.</dd>
+    <dt>IAM role / instance profile</dt><dd>Permissions attached to a VM, no stored keys: nodes can mount EFS and push backups to S3.</dd>
+    <dt>Idempotent</dt><dd>Safe to run N times with the same result. All our playbooks/scripts are — re-runs converge, never duplicate.</dd>
+  </dl>
+</div>
+
+<!-- ============================ VM JUSTIFICATION ============================ -->
+<h2>6. Why these VMs? (m7i-flex.large)</h2>
+<div class="card">
+  <p><b>Requirement:</b> 3 EC2 instances, one per availability zone. Budget: $200 credits for the semester.</p>
+  <table>
+    <tr><th>Candidate</th><th>vCPU / RAM</th><th>Verdict</th></tr>
+    <tr><td>t3.small</td><td>2 / 2 GB</td><td>Too small: K8s + game + monitoring would OOM. Rejected.</td></tr>
+    <tr><td>t4g.medium (ARM)</td><td>2 / 4 GB</td><td>Original pick. <b>Blocked: the account only allows Free Tier-eligible types</b> (discovered at first launch attempt).</td></tr>
+    <tr><td><b>m7i-flex.large</b></td><td><b>2 / 8 GB</b></td><td><b>Winner.</b> Free Tier-eligible, and accidentally better: 8 GB RAM gives real headroom for the control plane, game, and monitoring.</td></tr>
+    <tr><td>m7i-flex × 3 24/7</td><td colspan="2">≈ $122/mo list; ≈ $82/mo after free-tier hours. Too much for $200/semester → <b>pause discipline</b>: instances stop when idle (~$13/mo parked), run only for work sessions and demos → fits the budget with margin.</td></tr>
+  </table>
+  <p>Side benefit of the forced x86 pivot: the CI image runs natively (no ARM emulation), and the
+  same image runs identically on the dev laptop and the cluster.</p>
+</div>
+
+<!-- ============================ WAR STORIES ============================ -->
+<h2>7. Lessons from the trenches (demo talking points)</h2>
+<div class="card story">
+  <ul>
+    <li><b>The login that could never work:</b> upstream's CSRF check expected a token the form never rendered. Found by actually logging in, fixed with one hidden input.</li>
+    <li><b>root vs www-data:</b> cron ran as root, Apache as UID 33 — lock files became unwritable. In K8s we enforce UID 33 + fsGroup everywhere; same class of bug, killed twice.</li>
+    <li><b>Install hooks deadlock:</b> our DB-init Job waited for a database that Helm only creates <i>after</i> hooks. Ordering is a design decision, not a detail.</li>
+    <li><b>Free Tier surprise:</b> the account refused our instance type entirely. Inventory the platform's constraints <i>before</i> you architect for it.</li>
+    <li><b>Self-managed AWS ≠ EKS:</b> kubelet doesn't know its AWS identity (<code>providerID</code> empty), and pods can't reach instance metadata (IMDS hop limit 1). Both block storage drivers; both fixed explicitly.</li>
+    <li><b>Idempotency pays rent:</b> the AWS playbook ran 12+ times during debugging and never duplicated a resource.</li>
+  </ul>
+</div>
+
+<!-- ============================ STATUS ============================ -->
+<h2>8. Status &amp; next steps</h2>
+<div class="card">
+  <table>
+    <tr><th>Done ✅</th><th>Next ⏳</th></tr>
+    <tr>
+      <td>
+        Game running locally (compose) and in minikube · CI/CD green (lint, tests, image) ·
+        AWS foundation fully automated · Kubernetes cluster 3/3 Ready ·
+        Game deployed: DB seeded by init Job, cron ticking, served on both Elastic IPs
+      </td>
+      <td>
+        OVH domain → EIPs + Let's Encrypt TLS · ArgoCD GitOps · dex/Keycloak SSO ·
+        Datadog dashboards · MariaDB replica (2nd AZ) + failover drill ·
+        backup/restore drill · k6 load test vs HPA · teardown/rebuild rehearsal
+      </td>
+    </tr>
+  </table>
+  <pre>$ kubectl get nodes
+NAME       STATUS   ROLES           VERSION
+cp-1       Ready    control-plane   v1.32.8
+worker-1   Ready    <none>          v1.32.8
+worker-2   Ready    <none>          v1.32.8</pre>
+</div>
+
+</div>
+
+<div class="foot">
+  <img src="../gpack/travian_default/images/footer_logo.gif" alt="TravianZ"><br>
+  KubeTravianZ — school project. Game engine: TravianZ (open source). Not affiliated with Travian Games.<br>
+  Built with Docker, Kubernetes, Kubespray, Ansible, Helm and an unreasonable number of re-runs.
+</div>
+
+</body>
+</html>
