@@ -127,7 +127,7 @@
         vpc_id: "{{ vpc_id }}"
         region: "{{ aws_region }}"
         state: absent
-      loop: [ sg-efs, sg-worker, sg-controlplane ]
+      loop: [ kubetravianz-efs, kubetravianz-worker, kubetravianz-controlplane ]
       failed_when: false
       when: vpc_id != ''
 

@@ -1,20 +1,27 @@
 ---
 # EFS for the shared GameEngine/Prevention locks (RWX across web + cron pods)
 # and backup staging. Mount targets in the two worker subnets only.
+- name: Resolve sg id (mount targets require the sg- id, not the name)
+  amazon.aws.ec2_security_group_info:
+    region: "{{ aws_region }}"
+    filters:
+      group-name: kubetravianz-efs
+  register: efs_sg_info
+
 - name: Filesystem with mount targets
   community.aws.efs:
     name: "{{ efs_name }}"
     region: "{{ aws_region }}"
     state: present
-    performance_mode: generalPurpose
+    performance_mode: general_purpose
     throughput_mode: bursting
     encrypt: true
     tags: "{{ common_tags }}"
     targets:
       - subnet_id: "{{ subnet_ids['kubetravianz-b'] }}"
-        security_groups: [ "sg-efs" ]
+        security_groups: [ "{{ efs_sg_info.security_groups[0].group_id }}" ]
       - subnet_id: "{{ subnet_ids['kubetravianz-c'] }}"
-        security_groups: [ "sg-efs" ]
+        security_groups: [ "{{ efs_sg_info.security_groups[0].group_id }}" ]
   register: efs
 
 - name: Export filesystem id (the efs-csi StorageClass needs it)
