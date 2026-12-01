@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KubeTravianZ — Project Overview</title>
-<link rel="stylesheet" href="../gpack/travian_default/travian.css">
+<link rel="stylesheet" href="../gpack/travian/main.css">
 <style>
   :root {
     --tz-green: #6fa31f;
@@ -18,59 +18,10 @@
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    font-family: Verdana, Arial, sans-serif;
-    background: #efe6c8;
     color: var(--tz-ink);
     font-size: 14px;
     line-height: 1.55;
   }
-  /* Login-page hero: sky background, the 1332x389 scene centered at natural
-     width, ribbon logo overlapping top-left, tagline card bottom-right. */
-  .hero {
-    background: #b3d8f4 url('../gpack/travian_default/images/artwork1-ltr.jpg') repeat-x top;
-    border-bottom: 4px solid #fff;
-  }
-  .hero-inner {
-    position: relative;
-    max-width: 1332px;
-    margin: 0 auto;
-    container-type: inline-size;  /* cqw units = text scales with the artwork */
-  }
-  .hero-art {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-  /* Menu links overlaid on the artwork's white bar, like the login page */
-  .hero-nav {
-    position: absolute;
-    top: 7%;
-    left: 41%;
-    width: 37%;
-    display: flex;
-    justify-content: space-evenly;
-    font-weight: bold;
-    font-size: 1.1cqw;
-    white-space: nowrap;
-  }
-  .hero-nav a {
-    color: #7c5a1e;
-    text-decoration: none;
-  }
-  .hero-nav a:hover { color: var(--tz-green-dark); text-decoration: underline; }
-  /* Tagline overlaid on the wooden sign, like "Register" on the login page */
-  .hero-tag {
-    position: absolute;
-    left: 35.5%;
-    top: 66%;
-    width: 20%;
-    text-align: center;
-    color: #5d4b2f;
-    line-height: 1.25;
-  }
-  .hero-tag .t1 { font-weight: bold; font-size: 1.25cqw; white-space: nowrap; }
-  .hero-tag .t2 { font-size: 0.95cqw; color: var(--tz-green-dark); font-weight: bold; white-space: nowrap; }
-  .hero p  { margin: 4px 0 0; font-size: 1.05em; color: #ffe9a8; }
   .wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 60px; }
   h2 {
     color: var(--tz-green-dark);
@@ -159,25 +110,28 @@
   .story { border-left: 4px solid var(--tz-accent); padding-left: 14px; }
 </style>
 </head>
-<body>
+<body class="indexpage">
 
-<div class="hero">
-  <div class="hero-inner">
-    <img class="hero-art" src="../gpack/travian/images/artwork-ltr.jpg" alt="TravianZ village scene">
-    <nav class="hero-nav">
-      <a href="#s2">The Game</a>
-      <a href="#s3">Architecture</a>
-      <a href="#s5">Pipelines</a>
-      <a href="#s6">Glossary</a>
-      <a href="#s9">Status</a>
-    </nav>
-    <div class="hero-tag">
-      <div class="t1">Self-built Kubernetes on AWS</div>
-      <div class="t2">School DevOps project</div>
-    </div>
+<div class="wrapper">
+  <div id="header"><h1>KubeTravianZ — Browser game on Kubernetes</h1></div>
+  <div id="navigation">
+    <a href="#" class="home"><img src="../img/un/x.gif" alt="KubeTravianZ" /></a>
+    <table class="menu">
+      <tr>
+        <td><a href="#s2"><span>The Game</span></a></td>
+        <td><a href="#s3"><span>Architecture</span></a></td>
+        <td><a href="#s5"><span>Pipelines</span></a></td>
+        <td><a href="#s6"><span>Glossary</span></a></td>
+        <td><a href="#s9"><span>Status</span></a></td>
+      </tr>
+    </table>
   </div>
-</div>
+  <div id="register_now">
+    <a href="#s1">DevOps</a>
+    <span>School project</span>
+  </div>
 
+  <div id="content">
 <div class="wrap">
 
 <!-- ============================ BIG PICTURE ============================ -->
@@ -636,6 +590,9 @@ worker-2   Ready    <none>          v1.32.8</pre>
 </div>
 
 </div>
+
+  </div><!-- /#content -->
+</div><!-- /.wrapper -->
 
 <div class="foot">
   <img src="../gpack/travian_default/images/footer_logo.gif" alt="TravianZ"><br>
