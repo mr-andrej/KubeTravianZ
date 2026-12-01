@@ -1,0 +1,14 @@
+# Ansible runtime for KubeTravianZ infra playbooks.
+# Windows-friendly: Git Bash cannot run Ansible natively, so everyone runs
+# the same container instead of maintaining a local install.
+#
+#   docker build -t kubetravianz-ansible -f infra/Dockerfile.ansible infra
+#
+FROM python:3.12-alpine
+
+RUN apk add --no-cache openssh-client sshpass bash \
+    && pip install --no-cache-dir ansible boto3 botocore awscli \
+    && ansible-galaxy collection install amazon.aws community.aws community.general
+
+WORKDIR /work
+ENTRYPOINT ["ansible-playbook"]

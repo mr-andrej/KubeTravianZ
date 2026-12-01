@@ -43,3 +43,6 @@ var/log/access.log
 # Docker environment file with sensitive credentials
 .env
 *.lnk
+
+# Generated at provision time
+infra/aws/group_vars/generated.yml
