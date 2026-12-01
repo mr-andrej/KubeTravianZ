@@ -24,48 +24,49 @@
     font-size: 14px;
     line-height: 1.55;
   }
+  /* Login-page hero: sky background, the 1332x389 scene centered at natural
+     width, ribbon logo overlapping top-left, tagline card bottom-right. */
   .hero {
-    position: relative;
-    background: #a8d4f0 url('../gpack/travian_default/images/artwork1-ltr.jpg') center top / cover no-repeat;
-    min-height: 430px;
+    background: #b3d8f4 url('../gpack/travian_default/images/artwork1-ltr.jpg') repeat-x top;
     border-bottom: 4px solid #fff;
   }
-  .ribbon {
-    position: absolute;
-    top: 26px;
-    left: 0;
-    background: #a4183c;
-    color: #ffd54a;
-    font-style: italic;
-    font-weight: bold;
-    font-size: 2em;
-    font-family: Georgia, 'Times New Roman', serif;
-    padding: 10px 34px 10px 26px;
-    border-radius: 0 6px 6px 0;
-    box-shadow: 3px 3px 8px rgba(0,0,0,.35);
-    text-shadow: 1px 1px 2px rgba(0,0,0,.45);
-    letter-spacing: .5px;
+  .hero-inner {
+    position: relative;
+    max-width: 1332px;
+    margin: 0 auto;
   }
-  .ribbon small {
+  .hero-art {
     display: block;
-    font-size: .38em;
-    color: #fff;
-    font-style: normal;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    margin-top: 2px;
+    width: 100%;
+    height: auto;
   }
+  /* Menu links overlaid on the artwork's white bar, like the login page */
+  .hero-nav {
+    position: absolute;
+    top: 5%;
+    left: 41%;
+    width: 37%;
+    display: flex;
+    justify-content: space-evenly;
+    font-weight: bold;
+    font-size: clamp(9px, 1.15vw, 15px);
+  }
+  .hero-nav a {
+    color: #7c5a1e;
+    text-decoration: none;
+  }
+  .hero-nav a:hover { color: var(--tz-green-dark); text-decoration: underline; }
+  /* Tagline overlaid on the wooden sign, like "Register" on the login page */
   .hero-tag {
     position: absolute;
-    right: 0;
-    bottom: 22px;
-    background: rgba(255,255,255,.92);
-    color: var(--tz-brown);
-    padding: 8px 22px;
-    border-radius: 6px 0 0 6px;
-    font-size: .95em;
-    box-shadow: -2px 2px 6px rgba(0,0,0,.25);
+    left: 35.2%;
+    top: 64%;
+    width: 20.5%;
+    text-align: center;
+    color: #5d4b2f;
   }
+  .hero-tag .t1 { font-weight: bold; font-size: clamp(9px, 1.3vw, 17px); }
+  .hero-tag .t2 { font-size: clamp(7px, 0.95vw, 12px); color: var(--tz-green-dark); font-weight: bold; }
   .hero p  { margin: 4px 0 0; font-size: 1.05em; color: #ffe9a8; }
   .wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 60px; }
   h2 {
@@ -158,8 +159,20 @@
 <body>
 
 <div class="hero">
-  <div class="ribbon">KubeTravianZ<small>Browser game on Kubernetes</small></div>
-  <div class="hero-tag">A TravianZ game server on a self-built Kubernetes cluster on AWS — school project, built and automated end to end.</div>
+  <div class="hero-inner">
+    <img class="hero-art" src="../gpack/travian/images/artwork-ltr.jpg" alt="TravianZ village scene">
+    <nav class="hero-nav">
+      <a href="#s2">The Game</a>
+      <a href="#s3">Architecture</a>
+      <a href="#s5">Pipelines</a>
+      <a href="#s6">Glossary</a>
+      <a href="#s9">Status</a>
+    </nav>
+    <div class="hero-tag">
+      <div class="t1">Self-built Kubernetes on AWS</div>
+      <div class="t2">School DevOps project</div>
+    </div>
+  </div>
 </div>
 
 <div class="wrap">
@@ -195,7 +208,7 @@
 </div>
 
 <!-- ============================ GAME ARCHITECTURE ============================ -->
-<h2>2. The game itself (simplified architecture)</h2>
+<h2 id="s2">2. The game itself (simplified architecture)</h2>
 <div class="card">
   <p>TravianZ is a <b>classic PHP monolith</b> — the same shape as thousands of 2005-2015 web apps:</p>
   <div class="arch">
@@ -215,7 +228,7 @@
 </div>
 
 <!-- ============================ DEPLOYMENT ARCHITECTURE ============================ -->
-<h2>3. Deployment architecture (AWS)</h2>
+<h2 id="s3">3. Deployment architecture (AWS)</h2>
 <div class="card">
   <pre>                           ┌─────────────────────────── AWS eu-west-3 (Paris) ───────────────────────────┐
    Players                   │  VPC 10.0.0.0/16                                                          │
@@ -278,7 +291,7 @@
 </div>
 
 <!-- ============================ PIPELINES ============================ -->
-<h2>5. The pipelines — what runs when you push code</h2>
+<h2 id="s5">5. The pipelines — what runs when you push code</h2>
 <div class="card">
   <p>Three GitHub Actions workflows watch the repository. Each answers a different question,
   and each failed at least once during development — catching real bugs before they reached the cluster.</p>
@@ -329,7 +342,7 @@
 </div>
 
 <!-- ============================ CONCEPTS ============================ -->
-<h2>6. Concepts &amp; terms (demo vocabulary)</h2>
+<h2 id="s6">6. Concepts &amp; terms (demo vocabulary)</h2>
 <div class="card grid2">
   <dl class="term">
     <dt>Container / Image</dt><dd>A packaged app + dependencies. Image = the recipe, container = the running instance.</dd>
@@ -387,7 +400,7 @@
 </div>
 
 <!-- ============================ STATUS ============================ -->
-<h2>9. Status &amp; next steps</h2>
+<h2 id="s9">9. Status &amp; next steps</h2>
 <div class="card">
   <table>
     <tr><th>Done ✅</th><th>Next ⏳</th></tr>
