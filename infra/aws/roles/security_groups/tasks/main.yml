@@ -1,0 +1,56 @@
+---
+# Default-deny: each group lists every allowed inbound flow explicitly.
+# No rules = nothing in. Egress stays open (image pulls, ACME, apt).
+
+- name: sg-controlplane
+  amazon.aws.ec2_security_group:
+    name: sg-controlplane
+    description: KubeTravianZ control plane
+    vpc_id: "{{ vpc_id }}"
+    region: "{{ aws_region }}"
+    tags: "{{ common_tags }}"
+    rules:
+      - { proto: tcp, ports: 22,    cidr_ip: "{{ admin_cidr }}", rule_desc: "ssh from admin" }
+      - { proto: tcp, ports: 6443,  cidr_ip: "{{ admin_cidr }}", rule_desc: "apiserver from admin" }
+      - { proto: tcp, ports: 6443,  group_name: sg-controlplane, rule_desc: "apiserver self" }
+      - { proto: tcp, ports: 6443,  group_name: sg-worker,       rule_desc: "apiserver from workers" }
+      - { proto: tcp, ports: "2379-2380", group_name: sg-controlplane, rule_desc: "etcd" }
+      - { proto: tcp, ports: 10250, group_name: sg-controlplane, rule_desc: "kubelet self" }
+      - { proto: tcp, ports: 10250, group_name: sg-worker,       rule_desc: "kubelet from workers" }
+      - { proto: udp, ports: 4789,  group_name: sg-controlplane, rule_desc: "calico vxlan self" }
+      - { proto: udp, ports: 4789,  group_name: sg-worker,       rule_desc: "calico vxlan from workers" }
+      - { proto: tcp, ports: 179,   group_name: sg-controlplane, rule_desc: "calico bgp self" }
+      - { proto: tcp, ports: 179,   group_name: sg-worker,       rule_desc: "calico bgp from workers" }
+    state: present
+
+- name: sg-worker
+  amazon.aws.ec2_security_group:
+    name: sg-worker
+    description: KubeTravianZ workers
+    vpc_id: "{{ vpc_id }}"
+    region: "{{ aws_region }}"
+    tags: "{{ common_tags }}"
+    rules:
+      - { proto: tcp, ports: 22,    cidr_ip: "{{ admin_cidr }}", rule_desc: "ssh from admin" }
+      - { proto: tcp, ports: 80,    cidr_ip: 0.0.0.0/0, rule_desc: "ingress hostPort http" }
+      - { proto: tcp, ports: 443,   cidr_ip: 0.0.0.0/0, rule_desc: "ingress hostPort https" }
+      - { proto: tcp, ports: 10250, group_name: sg-controlplane, rule_desc: "kubelet from cp" }
+      - { proto: tcp, ports: 10250, group_name: sg-worker,       rule_desc: "kubelet self" }
+      - { proto: udp, ports: 4789,  group_name: sg-controlplane, rule_desc: "calico vxlan from cp" }
+      - { proto: udp, ports: 4789,  group_name: sg-worker,       rule_desc: "calico vxlan self" }
+      - { proto: tcp, ports: 179,   group_name: sg-controlplane, rule_desc: "calico bgp from cp" }
+      - { proto: tcp, ports: 179,   group_name: sg-worker,       rule_desc: "calico bgp self" }
+      - { proto: tcp, ports: "30000-32767", group_name: sg-controlplane, rule_desc: "nodeport from cp" }
+      - { proto: tcp, ports: "30000-32767", group_name: sg-worker,       rule_desc: "nodeport self" }
+    state: present
+
+- name: sg-efs
+  amazon.aws.ec2_security_group:
+    name: sg-efs
+    description: KubeTravianZ EFS mount targets
+    vpc_id: "{{ vpc_id }}"
+    region: "{{ aws_region }}"
+    tags: "{{ common_tags }}"
+    rules:
+      - { proto: tcp, ports: 2049, group_name: sg-worker, rule_desc: "nfs from workers" }
+    state: present
