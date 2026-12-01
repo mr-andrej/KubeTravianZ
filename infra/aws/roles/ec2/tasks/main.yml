@@ -5,7 +5,7 @@
     owners: "{{ ami_owner }}"
     filters:
       name: "{{ ami_name_filter }}"
-      architecture: arm64
+      architecture: x86_64
       state: available
   register: amis
 
@@ -15,7 +15,8 @@
 
 - name: Subnet ids by name
   ansible.builtin.set_fact:
-    subnet_ids: "{{ subnet_results.results | items2dict(key_name='subnet.tags.Name', value_name='subnet.id') }}"
+    subnet_ids: "{{ dict(subnet_results.results | map(attribute='subnet.tags.Name') | list
+                    | zip(subnet_results.results | map(attribute='subnet.id') | list)) }}"
 
 - name: Instances
   amazon.aws.ec2_instance:
@@ -26,7 +27,7 @@
     key_name: "{{ keypair_name }}"
     vpc_subnet_id: "{{ subnet_ids[item.subnet] }}"
     security_groups:
-      - "sg-{{ item.role }}"
+      - "kubetravianz-{{ item.role }}"
     iam_instance_profile: "{{ iam_profile_name }}"
     ebs_optimized: true
     detailed_monitoring: false

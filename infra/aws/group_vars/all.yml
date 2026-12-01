@@ -10,8 +10,12 @@ subnets:
   - { name: kubetravianz-b, cidr: 10.0.2.0/24, az: "{{ aws_region }}b" }
   - { name: kubetravianz-c, cidr: 10.0.3.0/24, az: "{{ aws_region }}c" }
 
-instance_type: t4g.medium        # ARM64 Graviton, all on-demand
-ami_name_filter: "ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-arm64-server-*"
+# Account is restricted to Free Tier-eligible types (checked 2026-12-01).
+# m7i-flex.large = 2 vCPU / 8 GB x86_64: eligible AND twice the RAM of
+# t4g.medium, so the restriction lands us a better deal. x86 also means the
+# amd64 CI image runs natively, no QEMU needed.
+instance_type: m7i-flex.large
+ami_name_filter: "ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"
 ami_owner: "099720109477"        # Canonical
 
 nodes:

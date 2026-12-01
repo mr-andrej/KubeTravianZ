@@ -31,7 +31,7 @@
   amazon.aws.iam_role:
     name: "{{ iam_role_name }}"
     region: "{{ aws_region }}"
-    assume_policy_document:
+    assume_role_policy_document:
       Version: "2012-10-17"
       Statement:
         - Effect: Allow
@@ -40,7 +40,7 @@
     managed_policies:
       # SSM Session Manager: emergency shell without opening SSH wider
       - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
-      - "{{ node_policy.arn }}"
+      - "arn:aws:iam::{{ caller.account }}:policy/kubetravianz-node"
     state: present
 
 - name: Instance profile
@@ -78,12 +78,12 @@
   amazon.aws.iam_role:
     name: kubetravianz-dlm
     region: "{{ aws_region }}"
-    assume_policy_document:
+    assume_role_policy_document:
       Version: "2012-10-17"
       Statement:
         - Effect: Allow
           Principal: { Service: dlm.amazonaws.com }
           Action: sts:AssumeRole
     managed_policies:
-      - "{{ dlm_policy.arn }}"
+      - "arn:aws:iam::{{ caller.account }}:policy/kubetravianz-dlm"
     state: present
