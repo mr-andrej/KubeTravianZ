@@ -22,4 +22,4 @@ kube_proxy_mode: ipvs
 # The apiserver cert must also be valid for cp-1's public IP (kubectl from
 # the admin machine reaches it via the SG 6443 rule, not the VPC address).
 supplementary_addresses_in_ssl_keys:
-  - 13.38.109.177
+  - 15.188.141.67

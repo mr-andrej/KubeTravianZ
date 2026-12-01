@@ -579,10 +579,10 @@
   <div>
     <h3>Get in (SSH + kubectl)</h3>
     <pre># Direct SSH to a node (SG allows your home IP only)
-ssh -i ~/.ssh/kubetravianz.pem ubuntu@13.38.109.177
+ssh -i ~/.ssh/kubetravianz.pem ubuntu@15.188.141.67
 
 # kubectl: tunnel into the VPC, then use the config
-ssh -i ~/.ssh/kubetravianz.pem -fNL 6443:10.0.1.61:6443 ubuntu@13.38.109.177
+ssh -i ~/.ssh/kubetravianz.pem -fNL 6443:10.0.1.61:6443 ubuntu@15.188.141.67
 export KUBECONFIG=~/.kube/config-kubetravianz   # server: 127.0.0.1:6443
 
 # If the tunnel dies: kubectl errors with TLS handshake timeout —

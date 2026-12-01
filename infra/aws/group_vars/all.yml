@@ -19,7 +19,7 @@ ami_name_filter: "ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"
 ami_owner: "099720109477"        # Canonical
 
 nodes:
-  - { name: cp-1,     role: controlplane, subnet: kubetravianz-a, root_gb: 20, eip: false }
+  - { name: cp-1,     role: controlplane, subnet: kubetravianz-a, root_gb: 20, eip: true }
   - { name: worker-1, role: worker,       subnet: kubetravianz-b, root_gb: 30, eip: true  }
   - { name: worker-2, role: worker,       subnet: kubetravianz-c, root_gb: 30, eip: true  }
 
@@ -40,7 +40,7 @@ snapshot_keep: 7
 
 # Admin SSH source. Set to your current public IP (curl ifconfig.me).
 # The playbooks refuse to open 0.0.0.0/0 for SSH.
-admin_cidr: "2a01:cb00:6ec:7100:5dcd:35e7:f4d9:db89/128"
+admin_cidr: "86.238.3.74/32"
 
 common_tags:
   Project: "{{ project }}"
