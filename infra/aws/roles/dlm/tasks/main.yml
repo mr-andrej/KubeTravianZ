@@ -1,12 +1,10 @@
 ---
 # Nightly EBS snapshots of every volume on the tagged instances, keep 7.
-- name: Snapshot lifecycle policy
-  community.aws.dlm_lifecycle_policy:
-    region: "{{ aws_region }}"
-    state: present
-    description: kubetravianz-nightly-snapshots
-    execution_role_arn: "arn:aws:iam::{{ caller.account }}:role/kubetravianz-dlm"
-    policy_details:
+# community.aws dropped its DLM module, so we drive the CLI (present in the
+# tooling image) with an existence check to stay idempotent.
+- name: Snapshot policy details JSON
+  ansible.builtin.set_fact:
+    dlm_policy_json:
       ResourceTypes: [ VOLUME ]
       TargetTags:
         - Key: Project
@@ -15,10 +13,41 @@
         - Name: nightly
           CopyTags: true
           TagsToAdd:
-            Project: "{{ project }}"
+            - Key: Project
+              Value: "{{ project }}"
           CreateRule:
             Interval: 24
             IntervalUnit: HOURS
             Times: [ "03:17" ]
           RetainRule:
             Count: "{{ snapshot_keep }}"
+
+- name: Existing lifecycle policies
+  ansible.builtin.command: >
+    aws dlm get-lifecycle-policies --region {{ aws_region }}
+  register: dlm_policies
+  changed_when: false
+
+- name: Policy id (if any)
+  ansible.builtin.set_fact:
+    dlm_policy_id: "{{ (dlm_policies.stdout | from_json).policies
+                        | selectattr('Description', '==', 'kubetravianz-nightly-snapshots')
+                        | map(attribute='PolicyId') | first | default('') }}"
+
+- name: Create lifecycle policy
+  ansible.builtin.command: >
+    aws dlm create-lifecycle-policy --region {{ aws_region }}
+    --description kubetravianz-nightly-snapshots
+    --state ENABLED
+    --execution-role-arn arn:aws:iam::{{ caller.account }}:role/kubetravianz-dlm
+    --policy-details '{{ dlm_policy_json | to_json }}'
+  when: dlm_policy_id == ''
+
+- name: Update lifecycle policy (converge on re-runs)
+  ansible.builtin.command: >
+    aws dlm update-lifecycle-policy --region {{ aws_region }}
+    --policy-id {{ dlm_policy_id }}
+    --state ENABLED
+    --execution-role-arn arn:aws:iam::{{ caller.account }}:role/kubetravianz-dlm
+    --policy-details '{{ dlm_policy_json | to_json }}'
+  when: dlm_policy_id != ''
