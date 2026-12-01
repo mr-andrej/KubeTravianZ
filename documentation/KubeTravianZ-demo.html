@@ -236,8 +236,29 @@
   </div>
 </div>
 
+<!-- ============================ GAME CHANGES ============================ -->
+<h2>3. What we changed in the game to make it K8s-fit</h2>
+<div class="card">
+  <p>Honest answer: <b>surprisingly little game code</b> — the work was packaging and repair,
+  not rewriting. Everything is committed and reviewable.</p>
+  <table>
+    <tr><th>Change</th><th>Type</th><th>Why</th></tr>
+    <tr><td>Hidden CSRF field added to <code>login.php</code></td><td>Upstream bug fix</td><td>Login checked a token the form never rendered — nobody could log in, ever</td></tr>
+    <tr><td><code>scripts/install_cli.php</code> + <code>scripts/install_accounts.php</code> (new)</td><td>New automation</td><td>Replaces the browser wizard in clusters: idempotent DB bootstrap as a K8s Job (structure, world data, accounts). Includes reconnect logic — multi_query leaves result sets that break follow-up statements on one connection, something the wizard never hit because each step was a fresh process</td></tr>
+    <tr><td><code>config.php</code> as a Helm template</td><td>Packaging</td><td>Wizard-generated config (585 constants) became a versioned template with ~16 placeholders, mounted from a Secret</td></tr>
+    <tr><td>Dockerfile: bake source + ownership/permissions, <code>.dockerignore</code></td><td>Packaging</td><td>Production image contains the app (compose bind-mount is dev-only); <code>install/</code> excluded — its mere presence made every page redirect to the installer; writable dirs forced to www-data</td></tr>
+    <tr><td>UID discipline (33 everywhere) + fsGroup in pods</td><td>Infra policy</td><td>Shared lock volume must be writable by both Apache workers and the cron CLI — the root-vs-www-data bug we hit locally would recur on NFS otherwise</td></tr>
+    <tr><td>External links stripped (Discord, GitHub, PayPal donate, wikis)</td><td>Ownership/branding</td><td>The game is our project now; no traffic leaks to upstream properties</td></tr>
+    <tr><td>Homepage flavor text (news + about-the-game)</td><td>Customization</td><td>Explains KubeTravianZ itself on the login screen</td></tr>
+    <tr><td>All 27 bonus feature flags enabled</td><td>Configuration</td><td>7 tribes, T4 hero, vacation mode, milestones… identical in dev and prod via the rendered config</td></tr>
+  </table>
+  <p><b>What we deliberately did NOT change:</b> the game engine, DB schema, or any template logic.
+  If a K8s-only bug appears, it is by definition our packaging, not the game — that boundary is
+  what keeps debugging sane.</p>
+</div>
+
 <!-- ============================ DEPLOYMENT ARCHITECTURE ============================ -->
-<h2 id="s3">3. Deployment architecture (AWS)</h2>
+<h2 id="s3">4. Deployment architecture (AWS)</h2>
 <div class="card">
   <svg viewBox="0 0 940 870" style="width:100%;height:auto;background:#fffdf5;border-radius:8px" font-family="Verdana,Arial,sans-serif">
     <defs>
@@ -389,6 +410,34 @@
     <tr><td><b>kubelet</b> (every node)</td><td>The node's agent: starts/stops containers as ordered, reports health.</td></tr>
     <tr><td><b>kube-proxy</b> (every node)</td><td>Programs iptables/IPVS so a Service name reaches the right pods.</td></tr>
   </table>
+
+  <h3 style="margin-top:16px;">Control plane vs workers — who does what</h3>
+  <div class="grid2">
+    <div class="card" style="margin:0">
+      <h3>cp-1 = the brain (no players allowed)</h3>
+      <ul>
+        <li><b>Decides:</b> scheduler places every pod on a node</li>
+        <li><b>Remembers:</b> etcd holds the desired state of everything</li>
+        <li><b>Heals:</b> controllers recreate what dies, in seconds</li>
+        <li><b>Talks to nobody but us:</b> kubectl only; <b>no game pods run here</b> — it is <i>tainted</i>, so the scheduler refuses to put workloads on it</li>
+        <li>Single point by design (3-node budget): if it dies, the game keeps running but nothing can change until etcd is restored</li>
+      </ul>
+    </div>
+    <div class="card" style="margin:0">
+      <h3>worker-1 + worker-2 = the muscle</h3>
+      <ul>
+        <li><b>Serve players:</b> ingress-nginx on each public IP</li>
+        <li><b>Run the game:</b> web pods (PHP/Apache) spread across both</li>
+        <li><b>Run the clock:</b> the cron singleton ticks here</li>
+        <li><b>Hold the data:</b> MariaDB primary on one, replica on the other — in <i>different AZs on purpose</i></li>
+        <li>Interchangeable by design: kill one and the other keeps serving (the ReplicaSet + replica cover it)</li>
+      </ul>
+    </div>
+  </div>
+  <p><b>Rule of thumb for the demo:</b> the control plane is the air-traffic-control tower —
+  nothing lands without it, but no passengers sit in it. The workers are the planes.
+  Losing a plane is survivable; losing the tower is a scheduled-maintenance event, which is
+  why the etcd snapshot exists.</p>
 </div>
 
 <div class="card">
@@ -413,7 +462,7 @@
 </div>
 
 <!-- ============================ TOOLBOX ============================ -->
-<h2>4. The toolbox — what each tool is for</h2>
+<h2>5. The toolbox — what each tool is for</h2>
 <div class="card">
 <table>
   <tr><th>Tool</th><th>What it is</th><th>What we use it for</th></tr>
@@ -436,7 +485,7 @@
 </div>
 
 <!-- ============================ PIPELINES ============================ -->
-<h2 id="s5">5. The pipelines — what runs when you push code</h2>
+<h2 id="s5">6. The pipelines — what runs when you push code</h2>
 <div class="card">
   <p>Three GitHub Actions workflows watch the repository. Each answers a different question,
   and each failed at least once during development — catching real bugs before they reached the cluster.</p>
@@ -487,7 +536,7 @@
 </div>
 
 <!-- ============================ UPDATES ============================ -->
-<h2>6. How an update reaches the game (today, without ArgoCD)</h2>
+<h2>7. How an update reaches the game (today, without ArgoCD)</h2>
 <div class="card">
   <p>Every update we shipped tonight followed this exact path — the last two steps are manual
   <i>for now</i>, and that is precisely what ArgoCD will automate:</p>
@@ -516,7 +565,7 @@
 </div>
 
 <!-- ============================ CONCEPTS ============================ -->
-<h2 id="s6">7. Concepts &amp; terms (demo vocabulary)</h2>
+<h2 id="s6">8. Concepts &amp; terms (demo vocabulary)</h2>
 <div class="card grid2">
   <dl class="term">
     <dt>Container / Image</dt><dd>A packaged app + dependencies. Image = the recipe, container = the running instance.</dd>
@@ -546,7 +595,7 @@
 </div>
 
 <!-- ============================ VM JUSTIFICATION ============================ -->
-<h2>8. Why these VMs? (m7i-flex.large)</h2>
+<h2>9. Why these VMs? (m7i-flex.large)</h2>
 <div class="card">
   <p><b>Requirement:</b> 3 EC2 instances, one per availability zone. Budget: $200 credits for the semester.</p>
   <table>
@@ -561,7 +610,7 @@
 </div>
 
 <!-- ============================ WAR STORIES ============================ -->
-<h2>9. Lessons from the trenches (demo talking points)</h2>
+<h2>10. Lessons from the trenches (demo talking points)</h2>
 <div class="card story">
   <ul>
     <li><b>The login that could never work:</b> upstream's CSRF check expected a token the form never rendered. Found by actually logging in, fixed with one hidden input.</li>
@@ -574,7 +623,7 @@
 </div>
 
 <!-- ============================ SURVIVAL KIT ============================ -->
-<h2>10. Demo survival kit (when something goes sideways)</h2>
+<h2>11. Demo survival kit (when something goes sideways)</h2>
 <div class="card grid2">
   <div>
     <h3>Get in (SSH + kubectl)</h3>
@@ -608,12 +657,12 @@ kubectl port-forward svc/tz-web 8082:80  # bypass ingress for testing</pre>
   (cp-1 included via a control-plane toleration), plus a cluster-agent for K8s-level metrics.
   Site note: our account is on <b>US5</b> (<code>us5.datadoghq.com</code>) — if the agent 403s,
   the site value is wrong, not the key. Dashboards: host CPU/RAM/disk/network, container
-  metrics, log streams. Alerts to set: cron marker stale &gt; 3 min, TLS cert expiry, replica lag.
+  metrics, log streams. TODO: create monitors — pods-down per Deployment, cron heartbeat silence (>3 min no ticks), node CPU > 70%, TLS cert expiry, MariaDB replica lag once the replica ships.
   Free tier: 5 hosts, 1-day retention — sized for the demo, not history.</p>
 </div>
 
 <!-- ============================ STATUS ============================ -->
-<h2 id="s9">11. Status &amp; next steps</h2>
+<h2 id="s9">12. Status &amp; next steps</h2>
 <div class="card">
   <table>
     <tr><th>Done ✅</th><th>Next ⏳</th></tr>
