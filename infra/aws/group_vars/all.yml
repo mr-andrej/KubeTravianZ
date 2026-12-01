@@ -40,7 +40,7 @@ snapshot_keep: 7
 
 # Admin SSH source. Set to your current public IP (curl ifconfig.me).
 # The playbooks refuse to open 0.0.0.0/0 for SSH.
-admin_cidr: "163.5.3.68/32"
+admin_cidr: "2a01:cb00:6ec:7100:5dcd:35e7:f4d9:db89/128"
 
 common_tags:
   Project: "{{ project }}"
