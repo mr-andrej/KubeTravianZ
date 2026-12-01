@@ -9,13 +9,23 @@ machine (Ansible does not run natively on Windows Git Bash).
 # 1. Credentials (IAM user kubetravianz-admin, region eu-west-3)
 aws configure --profile kubetravianz
 
-# 2. Set your current public IP for SSH/api access in
+# 2. The admin user needs the policy in aws/policies/kubetravianz-admin.json
+#    (attach once via console; a user cannot grant permissions to itself).
+
+# 3. Set your current public IP for SSH/api access in
 #    aws/group_vars/all.yml (admin_cidr: "x.x.x.x/32"). The playbook
 #    refuses to run with 0.0.0.0/0.
-
-# 3. Build the Ansible image (once)
-docker build -t kubetravianz-ansible -f infra/Dockerfile.ansible infra
 ```
+
+## One-command runs (Windows)
+
+```powershell
+.\scripts\aws-up.ps1              # provision everything
+.\scripts\aws-up.ps1 -Rebuild     # also rebuild the ansible image
+.\scripts\aws-up.ps1 -Teardown    # destroy everything (confirmation prompt)
+```
+
+## Manual runs (equivalent)
 
 ## Build the foundation
 
