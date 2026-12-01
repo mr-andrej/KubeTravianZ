@@ -264,7 +264,7 @@
 <h2 id="s3">4. Deployment architecture (AWS)</h2>
 <div class="card">
   <h3 style="margin-top:8px;">Conceptual view — what talks to what</h3>
-<svg viewBox="0 0 1100 570" style="width:100%;height:auto;background:#ffffff;border-radius:8px" font-family="Verdana,Arial,sans-serif">
+<svg viewBox="0 0 1180 580" style="width:100%;height:auto;background:#ffffff;border-radius:8px" font-family="Verdana,Arial,sans-serif">
     <defs>
       <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
         <path d="M0,0 L10,5 L0,10 z" fill="#4d7514"/>
@@ -285,115 +285,114 @@
     <text class="h" x="65" y="249" text-anchor="middle">Players</text>
     <text class="s" x="65" y="264" text-anchor="middle">browser, HTTPS</text>
 
-    <rect class="bx" x="170" y="215" width="150" height="70" rx="4"/>
-    <text class="h" x="245" y="237" text-anchor="middle">DNS (OVH)</text>
-    <text class="s" x="245" y="252" text-anchor="middle">kubetravianz.mrandrej.com</text>
-    <text class="s" x="245" y="266" text-anchor="middle">2 A records · round-robin</text>
+    <rect class="bx" x="170" y="215" width="130" height="70" rx="4"/>
+    <text class="h" x="235" y="237" text-anchor="middle">DNS (OVH)</text>
+    <text class="s" x="235" y="252" text-anchor="middle">kubetravianz.mrandrej.com</text>
+    <text class="s" x="235" y="266" text-anchor="middle">2 A records · round-robin</text>
 
     <rect class="bx" x="20" y="30" width="180" height="54" rx="4" stroke-dasharray="5 3"/>
     <text class="t" x="110" y="50" text-anchor="middle" font-weight="bold">AWS NLB: rejected</text>
     <text class="s" x="110" y="66" text-anchor="middle">$18/mo = 9% of budget</text>
 
     <!-- EIPs -->
-    <rect class="bx" x="360" y="160" width="150" height="44" rx="4"/>
-    <text class="t" x="435" y="179" text-anchor="middle" font-weight="bold">EIP-1 · 15.236.48.4</text>
-    <text class="s" x="435" y="194" text-anchor="middle">worker-1 public IP</text>
-    <rect class="bx" x="360" y="322" width="150" height="44" rx="4"/>
-    <text class="t" x="435" y="341" text-anchor="middle" font-weight="bold">EIP-2 · 13.39.129.74</text>
-    <text class="s" x="435" y="356" text-anchor="middle">worker-2 public IP</text>
+    <rect class="bx" x="340" y="160" width="170" height="44" rx="4"/>
+    <text class="t" x="425" y="179" text-anchor="middle" font-weight="bold">EIP-1 · 15.236.48.4</text>
+    <text class="s" x="425" y="194" text-anchor="middle">worker-1 public IP</text>
+    <rect class="bx" x="340" y="322" width="170" height="44" rx="4"/>
+    <text class="t" x="425" y="341" text-anchor="middle" font-weight="bold">EIP-2 · 13.39.129.74</text>
+    <text class="s" x="425" y="356" text-anchor="middle">worker-2 public IP</text>
 
-    <!-- worker-1: boxes only, no internal arrows -->
-    <rect class="zone" x="450" y="110" width="330" height="170" rx="6"/>
-    <text class="h" x="462" y="130">worker-1 · AZ-b</text>
-    <rect class="bx" x="465" y="140" width="140" height="40" rx="4"/>
-    <text class="t" x="535" y="157" text-anchor="middle" font-weight="bold">ingress-nginx</text>
-    <text class="s" x="535" y="172" text-anchor="middle">hostPort 80/443</text>
-    <rect class="bx" x="625" y="140" width="140" height="40" rx="4"/>
-    <text class="t" x="695" y="157" text-anchor="middle" font-weight="bold">web pods ×2</text>
-    <text class="s" x="695" y="172" text-anchor="middle">PHP/Apache</text>
-    <rect class="bx" x="465" y="206" width="140" height="48" rx="4"/>
-    <text class="t" x="535" y="225" text-anchor="middle" font-weight="bold">MariaDB-0</text>
-    <text class="s" x="535" y="240" text-anchor="middle">PRIMARY</text>
-    <rect class="bx" x="625" y="206" width="140" height="48" rx="4"/>
-    <text class="t" x="695" y="225" text-anchor="middle" font-weight="bold">cron ×1</text>
-    <text class="s" x="695" y="240" text-anchor="middle">60 s ticks</text>
+    <!-- worker-1: containers only, no internal arrows -->
+    <rect class="zone" x="530" y="110" width="330" height="170" rx="6"/>
+    <text class="h" x="542" y="130">worker-1 · AZ-b</text>
+    <rect class="bx" x="545" y="140" width="130" height="40" rx="4"/>
+    <text class="t" x="610" y="157" text-anchor="middle" font-weight="bold">ingress-nginx</text>
+    <text class="s" x="610" y="172" text-anchor="middle">hostPort 80/443</text>
+    <rect class="bx" x="695" y="140" width="130" height="40" rx="4"/>
+    <text class="t" x="760" y="157" text-anchor="middle" font-weight="bold">web pods ×2</text>
+    <text class="s" x="760" y="172" text-anchor="middle">PHP/Apache</text>
+    <rect class="bx" x="545" y="206" width="130" height="48" rx="4"/>
+    <text class="t" x="610" y="225" text-anchor="middle" font-weight="bold">MariaDB-0</text>
+    <text class="s" x="610" y="240" text-anchor="middle">PRIMARY</text>
+    <rect class="bx" x="695" y="206" width="130" height="48" rx="4"/>
+    <text class="t" x="760" y="225" text-anchor="middle" font-weight="bold">cron ×1</text>
+    <text class="s" x="760" y="240" text-anchor="middle">60 s ticks</text>
 
-    <!-- worker-2: boxes only, no internal arrows -->
-    <rect class="zone" x="450" y="300" width="330" height="170" rx="6"/>
-    <text class="h" x="462" y="320">worker-2 · AZ-c</text>
-    <rect class="bx" x="465" y="330" width="140" height="40" rx="4"/>
-    <text class="t" x="535" y="347" text-anchor="middle" font-weight="bold">ingress-nginx</text>
-    <text class="s" x="535" y="362" text-anchor="middle">hostPort 80/443</text>
-    <rect class="bx" x="625" y="330" width="140" height="40" rx="4"/>
-    <text class="t" x="695" y="347" text-anchor="middle" font-weight="bold">web pods</text>
-    <text class="s" x="695" y="362" text-anchor="middle">HPA 2→4</text>
-    <rect class="bx" x="465" y="396" width="140" height="48" rx="4"/>
-    <text class="t" x="535" y="415" text-anchor="middle" font-weight="bold">MariaDB-1</text>
-    <text class="s" x="535" y="430" text-anchor="middle">REPLICA</text>
-    <rect class="bx" x="625" y="396" width="140" height="48" rx="4"/>
-    <text class="t" x="695" y="415" text-anchor="middle" font-weight="bold">kubelet</text>
-    <text class="s" x="695" y="430" text-anchor="middle">+ kube-proxy</text>
+    <!-- worker-2: containers only, no internal arrows -->
+    <rect class="zone" x="530" y="320" width="330" height="170" rx="6"/>
+    <text class="h" x="542" y="340">worker-2 · AZ-c</text>
+    <rect class="bx" x="545" y="350" width="130" height="40" rx="4"/>
+    <text class="t" x="610" y="367" text-anchor="middle" font-weight="bold">ingress-nginx</text>
+    <text class="s" x="610" y="382" text-anchor="middle">hostPort 80/443</text>
+    <rect class="bx" x="695" y="350" width="130" height="40" rx="4"/>
+    <text class="t" x="760" y="367" text-anchor="middle" font-weight="bold">web pods</text>
+    <text class="s" x="760" y="382" text-anchor="middle">HPA 2→4</text>
+    <rect class="bx" x="545" y="416" width="130" height="48" rx="4"/>
+    <text class="t" x="610" y="435" text-anchor="middle" font-weight="bold">MariaDB-1</text>
+    <text class="s" x="610" y="450" text-anchor="middle">REPLICA</text>
+    <rect class="bx" x="695" y="416" width="130" height="48" rx="4"/>
+    <text class="t" x="760" y="435" text-anchor="middle" font-weight="bold">kubelet</text>
+    <text class="s" x="760" y="450" text-anchor="middle">+ kube-proxy</text>
 
     <!-- shared services -->
-    <rect class="bx" x="820" y="180" width="100" height="56" rx="4"/>
-    <text class="t" x="870" y="203" text-anchor="middle" font-weight="bold">EFS (NFS)</text>
-    <text class="s" x="870" y="219" text-anchor="middle">cron locks</text>
-    <rect class="bx" x="820" y="330" width="100" height="56" rx="4"/>
-    <text class="t" x="870" y="353" text-anchor="middle" font-weight="bold">S3</text>
-    <text class="s" x="870" y="369" text-anchor="middle">nightly dumps</text>
+    <rect class="bx" x="900" y="180" width="100" height="56" rx="4"/>
+    <text class="t" x="950" y="203" text-anchor="middle" font-weight="bold">EFS (NFS)</text>
+    <text class="s" x="950" y="219" text-anchor="middle">cron locks</text>
+    <rect class="bx" x="900" y="330" width="100" height="56" rx="4"/>
+    <text class="t" x="950" y="353" text-anchor="middle" font-weight="bold">S3</text>
+    <text class="s" x="950" y="369" text-anchor="middle">nightly dumps</text>
 
     <!-- Datadog -->
-    <rect class="bx" x="940" y="110" width="140" height="56" rx="4"/>
-    <text class="t" x="1010" y="133" text-anchor="middle" font-weight="bold">Datadog (US5)</text>
-    <text class="s" x="1010" y="149" text-anchor="middle">3 agents + cluster agent</text>
+    <rect class="bx" x="1040" y="110" width="140" height="56" rx="4"/>
+    <text class="t" x="1110" y="133" text-anchor="middle" font-weight="bold">Datadog (US5)</text>
+    <text class="s" x="1110" y="149" text-anchor="middle">3 agents + cluster agent</text>
 
     <!-- cp-1 control plane -->
-    <rect class="zone" x="180" y="480" width="640" height="60" rx="6"/>
-    <text class="t" x="500" y="504" text-anchor="middle" font-weight="bold">cp-1 · AZ-a · control plane: apiserver, etcd, scheduler, controller-manager</text>
-    <text class="s" x="500" y="521" text-anchor="middle">manages all nodes · no player traffic · etcd snapshots via DLM</text>
+    <rect class="zone" x="180" y="500" width="640" height="60" rx="6"/>
+    <text class="t" x="500" y="524" text-anchor="middle" font-weight="bold">cp-1 · AZ-a · control plane: apiserver, etcd, scheduler, controller-manager</text>
+    <text class="s" x="500" y="541" text-anchor="middle">manages all nodes · no player traffic · etcd snapshots via DLM</text>
 
     <!-- admin -->
-    <rect class="bx" x="20" y="480" width="110" height="60" rx="4"/>
-    <text class="t" x="75" y="504" text-anchor="middle" font-weight="bold">kubectl</text>
-    <text class="s" x="75" y="520" text-anchor="middle">admin laptop</text>
+    <rect class="bx" x="20" y="500" width="110" height="60" rx="4"/>
+    <text class="t" x="75" y="524" text-anchor="middle" font-weight="bold">kubectl</text>
+    <text class="s" x="75" y="540" text-anchor="middle">admin laptop</text>
 
     <!-- flows: entry -->
     <path class="ln" d="M110,252 L170,252"/>
-    <path class="ln" d="M320,240 L340,240 L340,182 L360,182"/>
-    <path class="ln" d="M320,260 L340,260 L340,344 L360,344"/>
+    <path class="ln" d="M300,240 L320,240 L320,182 L340,182"/>
+    <path class="ln" d="M300,260 L320,260 L320,344 L340,344"/>
 
-    <!-- EIPs into zones (zone level, not into boxes) -->
-    <path class="ln" d="M510,182 L530,182 L530,190 L450,190 L450,195"/>
-    <path class="ln" d="M510,344 L450,344 L450,355"/>
+    <!-- EIPs into zones: short straight horizontals -->
+    <path class="ln" d="M510,182 L530,182"/>
+    <path class="ln" d="M510,344 L530,344"/>
 
-    <!-- worker-1 to EFS (locks) -->
-    <path class="ln" d="M780,220 L820,220"/>
-    <text class="s" x="792" y="214" text-anchor="middle" font-size="9">locks</text>
+    <!-- worker-1 to EFS -->
+    <path class="ln" d="M860,220 L900,220"/>
 
-    <!-- replication between zones -->
-    <path class="lnd" d="M535,254 L535,396"/>
-    <text class="s" x="541" y="322" text-anchor="start" font-size="9">binlog</text>
+    <!-- binlog: empty column-gap lane (x655), no box crossings -->
+    <path class="lnd" d="M645,254 L655,254 L655,396 L645,396"/>
+    <text class="s" x="660" y="322" text-anchor="start" font-size="9">binlog</text>
 
     <!-- worker-2 to S3 -->
-    <path class="lnd" d="M780,418 L820,418 L820,358"/>
-    <text class="s" x="780" y="410" text-anchor="middle" font-size="9">nightly dump</text>
+    <path class="lnd" d="M860,418 L880,418 L880,358 L900,358"/>
 
-    <!-- zones to Datadog -->
-    <path class="lnd" d="M780,152 L940,152"/>
-    <path class="lnd" d="M780,350 L860,350 L860,190 L940,190 L940,166"/>
+    <!-- zones to Datadog, free lanes -->
+    <path class="lnd" d="M860,160 L1040,160"/>
+    <path class="lnd" d="M860,400 L1010,400 L1010,166 L1040,166"/>
 
     <!-- cp-1 manages workers -->
-    <path class="lnd" d="M650,480 L650,285 L600,285 L600,280"/>
-    <path class="lnd" d="M730,480 L730,470"/>
+    <path class="lnd" d="M600,500 L600,490"/>
+    <path class="lnd" d="M700,500 L700,490"/>
+    <text class="s" x="650" y="484" text-anchor="middle" font-size="9">manages</text>
 
     <!-- admin to cluster -->
-    <path class="lnd" d="M130,510 L180,510"/>
+    <path class="lnd" d="M130,530 L180,530"/>
 
     <!-- legend -->
-    <path class="ln" d="M930,470 L970,470"/>
-    <text class="s" x="978" y="474">data flow</text>
-    <path class="lnd" d="M930,492 L970,492"/>
-    <text class="s" x="978" y="496">control / replication</text>
+    <path class="ln" d="M1010,470 L1050,470"/>
+    <text class="s" x="1058" y="474">data flow</text>
+    <path class="lnd" d="M1010,492 L1050,492"/>
+    <text class="s" x="1058" y="496">control / replication</text>
   </svg>
 
 <h3 style="margin-top:24px;">Component view — how it is wired, with elbow routing</h3>
