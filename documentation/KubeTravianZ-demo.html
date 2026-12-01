@@ -712,6 +712,15 @@
 <!-- ============================ UPDATES ============================ -->
 <h2>7. How an update reaches the game (today, without ArgoCD)</h2>
 <div class="card">
+  <table>
+    <tr><th>What is being changed</th><th>Who changes it</th><th>Automation level</th></tr>
+    <tr><td>AWS infrastructure (VMs, SG rules, instance type)</td><td><code>aws-up.ps1</code> → Ansible converge</td><td>Fully automated, idempotent</td></tr>
+    <tr><td>Deployed game (image, config, features)</td><td><code>helm upgrade</code> via SSH tunnel</td><td><b>Manual (ArgoCD next)</b></td></tr>
+    <tr><td>CI/CD pipelines (Quality, Helm, Image)</td><td>GitHub Actions</td><td>Test + build + publish to GHCR only — <b>never touch the cluster</b></td></tr>
+  </table>
+  <p><b>Key distinction:</b> Ansible owns the infrastructure plane, Helm owns the cluster plane.
+  The pipelines stop at the registry; the last mile (registry → cluster) is manual today and
+  becomes automatic with ArgoCD.</p>
   <p>Every update we shipped tonight followed this exact path — the last two steps are manual
   <i>for now</i>, and that is precisely what ArgoCD will automate:</p>
   <div class="pipeline">
