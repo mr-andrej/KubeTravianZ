@@ -245,6 +245,43 @@
   everyone sees the same lock directory.</p>
 </div>
 
+<div class="card">
+  <h3>The game you'll see in the demo</h3>
+  <div class="grid2">
+    <div>
+      <h3>Bonus features: ALL 27 enabled ✅</h3>
+      <ul>
+        <li><b>7 tribes</b> (not 3): Romans, Gauls, Teutons + Huns, Egyptians, Spartans, Vikings</li>
+        <li><b>T4 Hero system</b>: items, adventures, auction house</li>
+        <li><b>T4 alliance bonuses</b>: metallurgy, philosophy, commerce…</li>
+        <li>Vacation mode, server milestones, special medals (3/5/10-year + reset)</li>
+        <li>Alliance invitations, embassy mechanics, oasis/artifact/wonder/catapult-target displays</li>
+        <li>Plus statistics graphs, per-tribe WW art, custom sidebar links</li>
+        <li><b>200 free gold at registration</b> (registration bonus)</li>
+      </ul>
+      <p>These are compile-time flags in <code>config.php</code>, which the Helm chart renders from a
+      template — so they're identical in dev and in AWS, versioned in git.</p>
+    </div>
+    <div>
+      <h3>Admin menu (yes, in-game)</h3>
+      <p><code>/Admin/admin.php</code> — red ADMIN PANEL link in the sidebar when logged in as admin.
+      ~60 pages: player management, bans (incl. by IP), gold/Plus grants, <b>config editor incl.
+      the feature toggles</b> (Config → New Functions), newsboxes, quest editor, promo codes,
+      multi-account detection, world heatmap, maintenance mode, full server reset.</p>
+      <h3>Seed accounts (created by the init Job)</h3>
+      <table>
+        <tr><th>Account</th><th>Role</th><th>Password (dev)</th></tr>
+        <tr><td><b>admin</b></td><td>access 9 — full admin</td><td><code>adminpass</code></td></tr>
+        <tr><td>Multihunter</td><td>access 8 — game police</td><td><code>mhpass123</code></td></tr>
+        <tr><td>Support</td><td>access 8 — helpdesk</td><td><code>supportpass123</code></td></tr>
+        <tr><td>Nature / Taskmaster</td><td>system accounts, not for login</td><td>—</td></tr>
+      </table>
+      <p><i>Dev defaults from <code>values.yaml</code>; in the sealed-secrets setup they become
+      proper secrets. Rotate before anything public.</i></p>
+    </div>
+  </div>
+</div>
+
 <!-- ============================ DEPLOYMENT ARCHITECTURE ============================ -->
 <h2 id="s3">3. Deployment architecture (AWS)</h2>
 <div class="card">
