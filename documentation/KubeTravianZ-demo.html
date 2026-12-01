@@ -34,6 +34,7 @@
     position: relative;
     max-width: 1332px;
     margin: 0 auto;
+    container-type: inline-size;  /* cqw units = text scales with the artwork */
   }
   .hero-art {
     display: block;
@@ -43,13 +44,14 @@
   /* Menu links overlaid on the artwork's white bar, like the login page */
   .hero-nav {
     position: absolute;
-    top: 5%;
+    top: 7%;
     left: 41%;
     width: 37%;
     display: flex;
     justify-content: space-evenly;
     font-weight: bold;
-    font-size: clamp(9px, 1.15vw, 15px);
+    font-size: 1.1cqw;
+    white-space: nowrap;
   }
   .hero-nav a {
     color: #7c5a1e;
@@ -59,14 +61,15 @@
   /* Tagline overlaid on the wooden sign, like "Register" on the login page */
   .hero-tag {
     position: absolute;
-    left: 35.2%;
-    top: 64%;
-    width: 20.5%;
+    left: 35.5%;
+    top: 66%;
+    width: 20%;
     text-align: center;
     color: #5d4b2f;
+    line-height: 1.25;
   }
-  .hero-tag .t1 { font-weight: bold; font-size: clamp(9px, 1.3vw, 17px); }
-  .hero-tag .t2 { font-size: clamp(7px, 0.95vw, 12px); color: var(--tz-green-dark); font-weight: bold; }
+  .hero-tag .t1 { font-weight: bold; font-size: 1.25cqw; white-space: nowrap; }
+  .hero-tag .t2 { font-size: 0.95cqw; color: var(--tz-green-dark); font-weight: bold; white-space: nowrap; }
   .hero p  { margin: 4px 0 0; font-size: 1.05em; color: #ffe9a8; }
   .wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 60px; }
   h2 {
@@ -225,46 +228,185 @@
     <tr><td>File locks (<code>flock</code>) for the cron mutex</td><td>Locks only work on a shared filesystem</td><td>One EFS volume (RWX) mounted by web + cron pods</td></tr>
     <tr><td>Cron + web same user on one OS</td><td>Different containers, permission mismatches</td><td>Everything runs as UID 33 (www-data), fsGroup enforced</td></tr>
   </table>
+
+  <h3 style="margin-top:16px;">What happens when a player clicks "build"</h3>
+  <div class="pipeline">
+    <div class="pstep"><h4>1. Click</h4><p>Browser POSTs to <code>dorf1.php</code> via the ingress (sticky cookie pins the pod)</p></div>
+    <span class="parrow">→</span>
+    <div class="pstep"><h4>2. PHP writes DB</h4><p>The request only records intent: "building X finishes at time T" — nothing waits</p></div>
+    <span class="parrow">→</span>
+    <div class="pstep"><h4>3. Cron tick</h4><p>Within 60 s the cron pod's Automation pass finds rows where T ≤ now</p></div>
+    <span class="parrow">→</span>
+    <div class="pstep"><h4>4. World advances</h4><p>Building completes, resources update, next page load shows it</p></div>
+  </div>
+  <p>This is why the cron pod is the heartbeat and why its liveness probe watches the
+  <code>cron_active.txt</code> marker on the shared EFS volume: web pods check that marker too, and if
+  cron dies they (by design) could run automation themselves — the fallback only works because
+  everyone sees the same lock directory.</p>
 </div>
 
 <!-- ============================ DEPLOYMENT ARCHITECTURE ============================ -->
 <h2 id="s3">3. Deployment architecture (AWS)</h2>
 <div class="card">
-  <pre>                           ┌─────────────────────────── AWS eu-west-3 (Paris) ───────────────────────────┐
-   Players                   │  VPC 10.0.0.0/16                                                          │
-     │                       │                                                                           │
-     │ HTTPS :443            │   ┌─ AZ-a ──────────┐  ┌─ AZ-b ──────────┐  ┌─ AZ-c ──────────┐          │
-     ▼                       │   │ cp-1            │  │ worker-1        │  │ worker-2        │          │
-  Elastic IPs ───────────────┼──▶│ control plane   │  │ ingress :80/443 │  │ ingress :80/443 │          │
-  15.236.48.4                │   │ etcd, apiserver │  │ EIP-1           │  │ EIP-2           │          │
-  13.39.129.74               │   │                 │  │ web pods, cron, │  │ web pods,       │          │
-                             │   │                 │  │ MariaDB primary │  │ MariaDB replica │          │
-                             │   └─────────────────┘  └────────┬────────┘  └────────┬────────┘          │
-                             │                                 │                    │                   │
-                             │                     EFS (RWX locks) ◀──── shared ────┘                   │
-                             │                     S3 (nightly mysqldump)   DLM (EBS snapshots)         │
-                             └───────────────────────────────────────────────────────────────────────────┘</pre>
-  <div class="grid2">
-    <div>
-      <h3>Network &amp; security</h3>
-      <ul>
-        <li>Dedicated VPC, 3 public subnets (1 VM per AZ)</li>
-        <li>Security groups: <b>default-deny</b>, explicit ports only (80/443 world, SSH+6443 admin IP only)</li>
-        <li>IAM user, never root; least-privilege policy (region-locked, project-prefix ARNs)</li>
-        <li>No AWS Load Balancer (~$18/mo saved): nginx ingress binds host ports on the workers' Elastic IPs</li>
-      </ul>
-    </div>
-    <div>
-      <h3>Kubernetes workloads</h3>
-      <ul>
-        <li><b>Deployment web</b> ×2-4 (HPA): PHP/Apache game</li>
-        <li><b>Deployment cron</b> ×1: game heartbeat loop</li>
-        <li><b>StatefulSet MariaDB</b>: database on a volume</li>
-        <li><b>Job db-init</b>: one-shot installer (idempotent)</li>
-        <li><b>DaemonSet ingress-nginx</b>: entrypoint on both workers</li>
-      </ul>
-    </div>
-  </div>
+  <svg viewBox="0 0 1160 620" style="width:100%;height:auto;background:#fffdf5;border-radius:8px" font-family="Verdana,Arial,sans-serif">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#6fa31f"/>
+      </marker>
+      <style>
+        .bx { fill:#fffdf5; stroke:#b9a06a; stroke-width:1.5; rx:8; }
+        .zone { fill:#f4ecd4; stroke:#8a744a; stroke-width:1.5; stroke-dasharray:6 3; rx:10; }
+        .vpc { fill:#efe6c8; stroke:#5d4b2f; stroke-width:2; rx:12; }
+        .t { font-size:12px; fill:#3a3226; }
+        .h { font-size:13px; font-weight:bold; fill:#4d7514; }
+        .s { font-size:10.5px; fill:#6b5b3e; }
+        .ln { stroke:#6fa31f; stroke-width:1.8; fill:none; marker-end:url(#arr); }
+        .lnd { stroke:#b8860b; stroke-width:1.4; stroke-dasharray:4 3; fill:none; marker-end:url(#arr); }
+      </style>
+    </defs>
+
+    <!-- players -->
+    <rect class="bx" x="10" y="40" width="110" height="56" rx="8"/>
+    <text class="h" x="65" y="63" text-anchor="middle">Players</text>
+    <text class="s" x="65" y="80" text-anchor="middle">browser, HTTPS</text>
+
+    <!-- EIPs -->
+    <rect class="bx" x="150" y="18" width="150" height="42" rx="8"/>
+    <text class="t" x="225" y="35" text-anchor="middle" font-weight="bold">EIP-1 · 15.236.48.4</text>
+    <text class="s" x="225" y="50" text-anchor="middle">worker-1 public IP</text>
+    <rect class="bx" x="150" y="72" width="150" height="42" rx="8"/>
+    <text class="t" x="225" y="89" text-anchor="middle" font-weight="bold">EIP-2 · 13.39.129.74</text>
+    <text class="s" x="225" y="104" text-anchor="middle">worker-2 public IP</text>
+
+    <path class="ln" d="M120,48 L150,39"/>
+    <path class="ln" d="M120,74 L150,93"/>
+
+    <!-- VPC -->
+    <rect class="vpc" x="330" y="10" width="820" height="560" rx="12"/>
+    <text class="h" x="345" y="32">VPC 10.0.0.0/16 · eu-west-3 (Paris) · security groups default-deny</text>
+
+    <!-- AZ-a control plane -->
+    <rect class="zone" x="350" y="48" width="250" height="380" rx="10"/>
+    <text class="h" x="475" y="70" text-anchor="middle">AZ-a · cp-1 (control plane)</text>
+    <rect class="bx" x="365" y="84" width="220" height="46" rx="6"/>
+    <text class="t" x="475" y="103" text-anchor="middle" font-weight="bold">kube-apiserver :6443</text>
+    <text class="s" x="475" y="119" text-anchor="middle">front door of the cluster (REST API)</text>
+    <rect class="bx" x="365" y="140" width="220" height="46" rx="6"/>
+    <text class="t" x="475" y="159" text-anchor="middle" font-weight="bold">etcd</text>
+    <text class="s" x="475" y="175" text-anchor="middle">cluster's own database (all K8s state)</text>
+    <rect class="bx" x="365" y="196" width="220" height="46" rx="6"/>
+    <text class="t" x="475" y="215" text-anchor="middle" font-weight="bold">scheduler</text>
+    <text class="s" x="475" y="231" text-anchor="middle">decides which node runs each pod</text>
+    <rect class="bx" x="365" y="252" width="220" height="46" rx="6"/>
+    <text class="t" x="475" y="271" text-anchor="middle" font-weight="bold">controller-manager</text>
+    <text class="s" x="475" y="287" text-anchor="middle">runs the self-healing loops</text>
+    <rect class="bx" x="365" y="308" width="220" height="46" rx="6"/>
+    <text class="t" x="475" y="327" text-anchor="middle" font-weight="bold">kubectl (admin laptop)</text>
+    <text class="s" x="475" y="343" text-anchor="middle">via SG rule: 6443 from admin IP only</text>
+    <rect class="bx" x="365" y="364" width="220" height="46" rx="6"/>
+    <text class="t" x="475" y="383" text-anchor="middle" font-weight="bold">EBS snapshot (DLM, nightly)</text>
+    <text class="s" x="475" y="399" text-anchor="middle">etcd disaster recovery</text>
+
+    <!-- AZ-b worker-1 -->
+    <rect class="zone" x="620" y="48" width="250" height="380" rx="10"/>
+    <text class="h" x="745" y="70" text-anchor="middle">AZ-b · worker-1</text>
+    <rect class="bx" x="635" y="84" width="220" height="40" rx="6"/>
+    <text class="t" x="745" y="101" text-anchor="middle" font-weight="bold">ingress-nginx (DaemonSet)</text>
+    <text class="s" x="745" y="116" text-anchor="middle">hostPort 80/443 ← EIP-1</text>
+    <rect class="bx" x="635" y="132" width="220" height="40" rx="6"/>
+    <text class="t" x="745" y="149" text-anchor="middle" font-weight="bold">web pods ×2 (Deployment)</text>
+    <text class="s" x="745" y="164" text-anchor="middle">PHP 8.3 + Apache · ReplicaSet</text>
+    <rect class="bx" x="635" y="180" width="220" height="40" rx="6"/>
+    <text class="t" x="745" y="197" text-anchor="middle" font-weight="bold">cron pod ×1 (Deployment)</text>
+    <text class="s" x="745" y="212" text-anchor="middle">game tick every 60 s</text>
+    <rect class="bx" x="635" y="228" width="220" height="46" rx="6"/>
+    <text class="t" x="745" y="247" text-anchor="middle" font-weight="bold">MariaDB-0 PRIMARY (StatefulSet)</text>
+    <text class="s" x="745" y="263" text-anchor="middle">PVC on local-path (EBS CSI next)</text>
+    <rect class="bx" x="635" y="282" width="220" height="40" rx="6"/>
+    <text class="t" x="745" y="299" text-anchor="middle" font-weight="bold">kubelet + kube-proxy</text>
+    <text class="s" x="745" y="314" text-anchor="middle">node agent + pod networking rules</text>
+    <rect class="bx" x="635" y="330" width="220" height="40" rx="6"/>
+    <text class="t" x="745" y="347" text-anchor="middle" font-weight="bold">calico (VXLAN mesh)</text>
+    <text class="s" x="745" y="362" text-anchor="middle">pod-to-pod network across nodes</text>
+
+    <!-- AZ-c worker-2 -->
+    <rect class="zone" x="890" y="48" width="250" height="380" rx="10"/>
+    <text class="h" x="1015" y="70" text-anchor="middle">AZ-c · worker-2</text>
+    <rect class="bx" x="905" y="84" width="220" height="40" rx="6"/>
+    <text class="t" x="1015" y="101" text-anchor="middle" font-weight="bold">ingress-nginx (DaemonSet)</text>
+    <text class="s" x="1015" y="116" text-anchor="middle">hostPort 80/443 ← EIP-2</text>
+    <rect class="bx" x="905" y="132" width="220" height="40" rx="6"/>
+    <text class="t" x="1015" y="149" text-anchor="middle" font-weight="bold">web pods (HPA 2→4)</text>
+    <text class="s" x="1015" y="164" text-anchor="middle">scales out under load</text>
+    <rect class="bx" x="905" y="180" width="220" height="46" rx="6"/>
+    <text class="t" x="1015" y="199" text-anchor="middle" font-weight="bold">MariaDB-1 REPLICA</text>
+    <text class="s" x="1015" y="215" text-anchor="middle">async binlog copy of primary</text>
+    <rect class="bx" x="905" y="234" width="220" height="40" rx="6"/>
+    <text class="t" x="1015" y="251" text-anchor="middle" font-weight="bold">kubelet + kube-proxy</text>
+    <text class="s" x="1015" y="266" text-anchor="middle">node agent + networking</text>
+
+    <!-- shared services inside VPC -->
+    <rect class="bx" x="620" y="450" width="250" height="52" rx="8"/>
+    <text class="t" x="745" y="471" text-anchor="middle" font-weight="bold">EFS (NFS, multi-AZ)</text>
+    <text class="s" x="745" y="487" text-anchor="middle">RWX volume: cron lock files shared by web+cron</text>
+    <rect class="bx" x="890" y="450" width="250" height="52" rx="8"/>
+    <text class="t" x="1015" y="471" text-anchor="middle" font-weight="bold">S3 backup bucket</text>
+    <text class="s" x="1015" y="487" text-anchor="middle">nightly mysqldump from the replica</text>
+
+    <!-- flows -->
+    <path class="ln" d="M300,39 C400,39 500,60 630,95"/>
+    <path class="ln" d="M300,93 C420,93 700,80 900,100"/>
+    <text class="s" x="470" y="48">:80/:443</text>
+    <path class="ln" d="M745,124 L745,132"/>
+    <path class="ln" d="M1015,124 L940,145"/>
+    <path class="ln" d="M745,172 L745,228"/>
+    <path class="ln" d="M855,158 C880,170 890,185 905,200"/>
+    <text class="s" x="830" y="205">mysqli :3306</text>
+    <path class="lnd" d="M855,251 L905,203"/>
+    <text class="s" x="838" y="228">binlog replication</text>
+    <path class="ln" d="M745,220 L745,450"/>
+    <path class="ln" d="M690,220 C700,320 720,400 740,450"/>
+    <path class="lnd" d="M1015,226 L1015,450"/>
+    <text class="s" x="1040" y="330">nightly dump</text>
+  </svg>
+
+  <h3 style="margin-top:18px;">The one thing to understand: <b>self-healing via desired state</b></h3>
+  <p>Kubernetes is a loop, not a launcher. You tell the API server <i>"2 web pods must exist"</i>
+  (a Deployment). The <b>controller-manager</b> compares that desired state to reality every few seconds.
+  A pod crashes, a node dies, someone deletes something — the loop notices the difference and recreates
+  what is missing. Nobody SSHes in to fix it. That loop is called <b>reconciliation</b>, and it is the
+  reason the game survives failures unattended.</p>
+
+  <table>
+    <tr><th>Control plane piece (on cp-1)</th><th>Its job</th></tr>
+    <tr><td><b>kube-apiserver</b></td><td>The only door into the cluster: every kubectl call, every node report, every change goes through this REST API.</td></tr>
+    <tr><td><b>etcd</b></td><td>The cluster's own database. Every pod, secret, config and desired state lives here. Losing it = losing the cluster's memory (hence nightly snapshots).</td></tr>
+    <tr><td><b>scheduler</b></td><td>Watches for unplaced pods, picks a node by resources/taints/affinity.</td></tr>
+    <tr><td><b>controller-manager</b></td><td>The reconciliation loops: Deployment, ReplicaSet, Job, Node controllers… this is the self-healing.</td></tr>
+    <tr><td><b>kubelet</b> (every node)</td><td>The node's agent: starts/stops containers as ordered, reports health.</td></tr>
+    <tr><td><b>kube-proxy</b> (every node)</td><td>Programs iptables/IPVS so a Service name reaches the right pods.</td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h3>High availability: what survives what</h3>
+  <table>
+    <tr><th>Failure</th><th>What happens</th><th>Recovery</th></tr>
+    <tr><td>A web pod crashes</td><td>Players on it get an error for seconds</td><td>ReplicaSet recreates it automatically; sticky sessions re-home</td></tr>
+    <tr><td>worker-1 dies (AZ-b)</td><td>EIP-1 stops answering; EIP-2 keeps serving; MariaDB primary down → game read-only-ish</td><td>Web pods reschedule to worker-2 (scheduler). DB: promote the replica (runbook, &lt; 5 min)</td></tr>
+    <tr><td>worker-2 dies (AZ-c)</td><td>EIP-1 keeps everything up; replica lost</td><td>Nothing to do for players; replica resyncs when the node returns</td></tr>
+    <tr><td>cp-1 dies (AZ-a)</td><td><b>Control plane down</b>: game keeps running on last state, but no scheduling/changes</td><td>Restore etcd from EBS snapshot onto a fresh node</td></tr>
+    <tr><td>Bad deploy</td><td>New image has a bug</td><td><code>helm rollback</code> — the old ReplicaSet is still there; players never fully lost service (maxUnavailable: 0)</td></tr>
+  </table>
+  <p><b>The honest ceiling:</b> with the teacher's fixed 3-node budget, the control plane cannot be HA
+  (etcd quorum needs 3 control-plane nodes) and DB failover is manual, not automatic — auto-failover
+  without quorum risks split-brain, which is worse than 5 minutes of downtime. Documented, deliberate.</p>
+
+  <h3>Where ReplicaSets fit</h3>
+  <p>A <b>Deployment</b> manages a <b>ReplicaSet</b>, which manages the pods. You never touch ReplicaSets
+  directly — they are the machinery under the Deployment that counts pods. They matter at update time:
+  a new image creates a <i>new</i> ReplicaSet, which scales up while the old one scales down
+  (<code>kubectl get rs</code> shows both during a rollout). That overlap is why updates don't drop players.</p>
 </div>
 
 <!-- ============================ TOOLBOX ============================ -->
@@ -341,8 +483,37 @@
   the cluster watches git and applies changes itself — "GitOps": the repo IS the deployment.</p>
 </div>
 
+<!-- ============================ UPDATES ============================ -->
+<h2>6. How an update reaches the game (today, without ArgoCD)</h2>
+<div class="card">
+  <p>Every update we shipped tonight followed this exact path — the last two steps are manual
+  <i>for now</i>, and that is precisely what ArgoCD will automate:</p>
+  <div class="pipeline">
+    <div class="pstep"><h4>1. Edit + commit</h4><p>e.g. new homepage text in <code>en.php</code></p></div>
+    <span class="parrow">→</span>
+    <div class="pstep"><h4>2. Push to test</h4><p>CI runs lint + tests in ~2 min</p></div>
+    <span class="parrow">→</span>
+    <div class="pstep"><h4>3. Image built</h4><p>GHCR gets <code>travianz:test-53dc424</code> (commit-tagged)</p></div>
+    <span class="parrow">→</span>
+    <div class="pstep"><h4>4. helm upgrade</h4><p>Manual today: chart re-rendered with the new tag</p></div>
+    <span class="parrow">→</span>
+    <div class="pstep"><h4>5. Rolling update</h4><p>New ReplicaSet scales up as old scales down; players keep playing</p></div>
+  </div>
+  <table>
+    <tr><th>Mechanism</th><th>What it does for us</th></tr>
+    <tr><td>Commit-sha image tags</td><td>The cluster runs exactly the code of a known commit; no "which latest is this?"</td></tr>
+    <tr><td><code>RollingUpdate, maxUnavailable: 0</code></td><td>At least the old pod count stays serving during rollout — zero-downtime deploys</td></tr>
+    <tr><td>Config checksum annotation</td><td>Changing any config value forces a fresh rollout (mounted Secrets don't restart pods on their own)</td></tr>
+    <tr><td><code>helm rollback</code></td><td>One command back to the previous ReplicaSet if a deploy misbehaves</td></tr>
+    <tr><td>db-init Job idempotency</td><td>Re-running the installer on every upgrade is safe: it checks for existing tables and exits</td></tr>
+  </table>
+  <p><b>What ArgoCD changes:</b> steps 4-5 become automatic — ArgoCD watches the git repo, diffs it
+  against the cluster, and applies. Self-heal also reverts any manual <code>kubectl edit</code> made
+  outside git. The repo becomes the only place changes exist: that is GitOps.</p>
+</div>
+
 <!-- ============================ CONCEPTS ============================ -->
-<h2 id="s6">6. Concepts &amp; terms (demo vocabulary)</h2>
+<h2 id="s6">7. Concepts &amp; terms (demo vocabulary)</h2>
 <div class="card grid2">
   <dl class="term">
     <dt>Container / Image</dt><dd>A packaged app + dependencies. Image = the recipe, container = the running instance.</dd>
@@ -372,7 +543,7 @@
 </div>
 
 <!-- ============================ VM JUSTIFICATION ============================ -->
-<h2>7. Why these VMs? (m7i-flex.large)</h2>
+<h2>8. Why these VMs? (m7i-flex.large)</h2>
 <div class="card">
   <p><b>Requirement:</b> 3 EC2 instances, one per availability zone. Budget: $200 credits for the semester.</p>
   <table>
@@ -387,7 +558,7 @@
 </div>
 
 <!-- ============================ WAR STORIES ============================ -->
-<h2>8. Lessons from the trenches (demo talking points)</h2>
+<h2>9. Lessons from the trenches (demo talking points)</h2>
 <div class="card story">
   <ul>
     <li><b>The login that could never work:</b> upstream's CSRF check expected a token the form never rendered. Found by actually logging in, fixed with one hidden input.</li>
@@ -400,7 +571,7 @@
 </div>
 
 <!-- ============================ STATUS ============================ -->
-<h2 id="s9">9. Status &amp; next steps</h2>
+<h2 id="s9">10. Status &amp; next steps</h2>
 <div class="card">
   <table>
     <tr><th>Done ✅</th><th>Next ⏳</th></tr>
