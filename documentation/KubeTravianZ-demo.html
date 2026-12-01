@@ -26,18 +26,46 @@
   }
   .hero {
     position: relative;
-    background: url('../gpack/travian_default/images/artwork1-ltr.jpg') center/cover no-repeat;
-    min-height: 300px;
-    display: flex;
-    align-items: flex-end;
+    background: #a8d4f0 url('../gpack/travian_default/images/artwork1-ltr.jpg') center top / cover no-repeat;
+    min-height: 430px;
+    border-bottom: 4px solid #fff;
   }
-  .hero-overlay {
-    width: 100%;
-    background: linear-gradient(transparent, rgba(30,22,10,.85));
-    padding: 60px 5% 24px;
+  .ribbon {
+    position: absolute;
+    top: 26px;
+    left: 0;
+    background: #a4183c;
+    color: #ffd54a;
+    font-style: italic;
+    font-weight: bold;
+    font-size: 2em;
+    font-family: Georgia, 'Times New Roman', serif;
+    padding: 10px 34px 10px 26px;
+    border-radius: 0 6px 6px 0;
+    box-shadow: 3px 3px 8px rgba(0,0,0,.35);
+    text-shadow: 1px 1px 2px rgba(0,0,0,.45);
+    letter-spacing: .5px;
+  }
+  .ribbon small {
+    display: block;
+    font-size: .38em;
     color: #fff;
+    font-style: normal;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 2px;
   }
-  .hero h1 { margin: 0; font-size: 2.4em; text-shadow: 2px 2px 4px #000; }
+  .hero-tag {
+    position: absolute;
+    right: 0;
+    bottom: 22px;
+    background: rgba(255,255,255,.92);
+    color: var(--tz-brown);
+    padding: 8px 22px;
+    border-radius: 6px 0 0 6px;
+    font-size: .95em;
+    box-shadow: -2px 2px 6px rgba(0,0,0,.25);
+  }
   .hero p  { margin: 4px 0 0; font-size: 1.05em; color: #ffe9a8; }
   .wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 60px; }
   h2 {
@@ -130,11 +158,8 @@
 <body>
 
 <div class="hero">
-  <div class="hero-overlay">
-    <h1>KubeTravianZ</h1>
-    <p>A classic TravianZ game server running on a self-built Kubernetes cluster on AWS.<br>
-       School project — built, automated and documented end to end.</p>
-  </div>
+  <div class="ribbon">KubeTravianZ<small>Browser game on Kubernetes</small></div>
+  <div class="hero-tag">A TravianZ game server on a self-built Kubernetes cluster on AWS — school project, built and automated end to end.</div>
 </div>
 
 <div class="wrap">
