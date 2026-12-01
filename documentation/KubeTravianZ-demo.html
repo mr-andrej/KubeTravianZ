@@ -431,7 +431,7 @@
   <tr><td><b>S3 + DLM</b></td><td>Object storage + snapshot scheduler</td><td>Nightly database dumps and disk snapshots</td></tr>
   <tr><td><b>ArgoCD</b></td><td>GitOps: cluster auto-syncs to git</td><td>Deployments become pull-requests <span class="badge planned">planned</span></td></tr>
   <tr><td><b>dex + Keycloak</b></td><td>SSO (single sign-on)</td><td>One login for all admin UIs <span class="badge planned">planned</span></td></tr>
-  <tr><td><b>Datadog</b></td><td>Monitoring SaaS (free tier)</td><td>Dashboards + alerts (teacher requirement) <span class="badge planned">planned</span></td></tr>
+  <tr><td><b>Datadog</b></td><td>Monitoring SaaS (free tier)</td><td>Agent DaemonSet on all 3 nodes (incl. cp-1 via toleration), cluster agent, logs. <span class="badge">implemented</span></td></tr>
 </table>
 </div>
 
@@ -603,11 +603,13 @@ kubectl port-forward svc/tz-web 8082:80  # bypass ingress for testing</pre>
 </div>
 
 <div class="card">
-  <h3>Datadog (monitoring)</h3>
-  <p>One Helm release (<code>datadog/datadog</code>, DaemonSet agent on all 3 nodes).
-  Dashboards: host CPU/RAM/disk/network, container metrics, log streams.
-  Alert watches: cron marker stale &gt; 3 min (heartbeat dead), TLS cert expiry,
-  MariaDB replica lag. Free tier: 5 hosts, 1-day retention — sized for the demo, not history.</p>
+  <h3>Datadog (monitoring) — implemented</h3>
+  <p>One Helm release (<code>datadog/datadog</code>): agent DaemonSet on all 3 nodes
+  (cp-1 included via a control-plane toleration), plus a cluster-agent for K8s-level metrics.
+  Site note: our account is on <b>US5</b> (<code>us5.datadoghq.com</code>) — if the agent 403s,
+  the site value is wrong, not the key. Dashboards: host CPU/RAM/disk/network, container
+  metrics, log streams. Alerts to set: cron marker stale &gt; 3 min, TLS cert expiry, replica lag.
+  Free tier: 5 hosts, 1-day retention — sized for the demo, not history.</p>
 </div>
 
 <!-- ============================ STATUS ============================ -->
