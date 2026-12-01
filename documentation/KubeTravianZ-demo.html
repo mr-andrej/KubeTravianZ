@@ -573,8 +573,45 @@
   </ul>
 </div>
 
+<!-- ============================ SURVIVAL KIT ============================ -->
+<h2>10. Demo survival kit (when something goes sideways)</h2>
+<div class="card grid2">
+  <div>
+    <h3>Get in (SSH + kubectl)</h3>
+    <pre># Direct SSH to a node (SG allows your home IP only)
+ssh -i ~/.ssh/kubetravianz.pem ubuntu@13.38.109.177
+
+# kubectl: tunnel into the VPC, then use the config
+ssh -i ~/.ssh/kubetravianz.pem -fNL 6443:10.0.1.61:6443 ubuntu@13.38.109.177
+export KUBECONFIG=~/.kube/config-kubetravianz   # server: 127.0.0.1:6443
+
+# If the tunnel dies: kubectl errors with TLS handshake timeout —
+# just re-run the ssh -fNL line above.</pre>
+  </div>
+  <div>
+    <h3>kubectl cheat sheet</h3>
+    <pre>kubectl get pods -A -w          # live board: everything, live
+kubectl get nodes                 # are all 3 nodes Ready?
+kubectl describe pod tz-web-xxx   # WHY is it broken (Events at bottom)
+kubectl logs tz-web-xxx           # app logs
+kubectl logs tz-web-xxx --previous  # logs from before the crash
+kubectl get events -w             # live incident feed
+kubectl top nodes; kubectl top pods -A   # CPU/RAM pressure
+kubectl exec -it tz-mariadb-0 -- bash    # shell into a container
+kubectl port-forward svc/tz-web 8082:80  # bypass ingress for testing</pre>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Datadog (monitoring)</h3>
+  <p>One Helm release (<code>datadog/datadog</code>, DaemonSet agent on all 3 nodes).
+  Dashboards: host CPU/RAM/disk/network, container metrics, log streams.
+  Alert watches: cron marker stale &gt; 3 min (heartbeat dead), TLS cert expiry,
+  MariaDB replica lag. Free tier: 5 hosts, 1-day retention — sized for the demo, not history.</p>
+</div>
+
 <!-- ============================ STATUS ============================ -->
-<h2 id="s9">10. Status &amp; next steps</h2>
+<h2 id="s9">11. Status &amp; next steps</h2>
 <div class="card">
   <table>
     <tr><th>Done ✅</th><th>Next ⏳</th></tr>
