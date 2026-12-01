@@ -1,26 +1,10 @@
 ---
-- name: Node role (EC2 trust)
-  amazon.aws.iam_role:
-    name: "{{ iam_role_name }}"
-    region: "{{ aws_region }}"
-    assume_policy_document:
-      Version: "2012-10-17"
-      Statement:
-        - Effect: Allow
-          Principal: { Service: ec2.amazonaws.com }
-          Action: sts:AssumeRole
-    managed_policies:
-      # SSM Session Manager: emergency shell without opening SSH wider
-      - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
-    state: present
-
-- name: Node inline policy (EFS, backup bucket, snapshot reads)
-  amazon.aws.iam_role_policy:
-    role_name: "{{ iam_role_name }}"
+- name: Node managed policy (EFS, backup bucket, snapshot reads)
+  amazon.aws.iam_managed_policy:
     policy_name: kubetravianz-node
     region: "{{ aws_region }}"
     state: present
-    policy_document:
+    policy:
       Version: "2012-10-17"
       Statement:
         - Sid: EFSMount
@@ -41,6 +25,23 @@
           Effect: Allow
           Action: [ ec2:DescribeSnapshots, ec2:DescribeVolumes, ec2:DescribeInstances ]
           Resource: "*"
+  register: node_policy
+
+- name: Node role (EC2 trust) + attached policies
+  amazon.aws.iam_role:
+    name: "{{ iam_role_name }}"
+    region: "{{ aws_region }}"
+    assume_policy_document:
+      Version: "2012-10-17"
+      Statement:
+        - Effect: Allow
+          Principal: { Service: ec2.amazonaws.com }
+          Action: sts:AssumeRole
+    managed_policies:
+      # SSM Session Manager: emergency shell without opening SSH wider
+      - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+      - "{{ node_policy.arn }}"
+    state: present
 
 - name: Instance profile
   amazon.aws.iam_instance_profile:
@@ -50,25 +51,12 @@
     state: present
   register: instance_profile
 
-- name: DLM service role (for the snapshot lifecycle policy)
-  amazon.aws.iam_role:
-    name: kubetravianz-dlm
-    region: "{{ aws_region }}"
-    assume_policy_document:
-      Version: "2012-10-17"
-      Statement:
-        - Effect: Allow
-          Principal: { Service: dlm.amazonaws.com }
-          Action: sts:AssumeRole
-    state: present
-
-- name: DLM inline policy
-  amazon.aws.iam_role_policy:
-    role_name: kubetravianz-dlm
+- name: DLM managed policy
+  amazon.aws.iam_managed_policy:
     policy_name: kubetravianz-dlm
     region: "{{ aws_region }}"
     state: present
-    policy_document:
+    policy:
       Version: "2012-10-17"
       Statement:
         - Effect: Allow
@@ -84,3 +72,18 @@
         - Effect: Allow
           Action: [ ec2:CreateTags ]
           Resource: "arn:aws:ec2:*::snapshot/*"
+  register: dlm_policy
+
+- name: DLM service role (for the snapshot lifecycle policy)
+  amazon.aws.iam_role:
+    name: kubetravianz-dlm
+    region: "{{ aws_region }}"
+    assume_policy_document:
+      Version: "2012-10-17"
+      Statement:
+        - Effect: Allow
+          Principal: { Service: dlm.amazonaws.com }
+          Action: sts:AssumeRole
+    managed_policies:
+      - "{{ dlm_policy.arn }}"
+    state: present

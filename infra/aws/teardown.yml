@@ -67,14 +67,25 @@
         force: true
       failed_when: false
 
-    - name: Delete DLM policy
-      community.aws.dlm_lifecycle_policy:
-        region: "{{ aws_region }}"
-        state: absent
-        description: kubetravianz-nightly-snapshots
+    - name: Existing lifecycle policies
+      ansible.builtin.command: >
+        aws dlm get-lifecycle-policies --region {{ aws_region }}
+      register: dlm_policies
+      changed_when: false
       failed_when: false
 
-    - name: Delete DLM role policies and role
+    - name: Delete DLM policy
+      ansible.builtin.command: >
+        aws dlm delete-lifecycle-policy --region {{ aws_region }}
+        --policy-id {{ (dlm_policies.stdout | from_json).policies
+                        | selectattr('Description', '==', 'kubetravianz-nightly-snapshots')
+                        | map(attribute='PolicyId') | first }}
+      when: ((dlm_policies.stdout | from_json).policies
+             | selectattr('Description', '==', 'kubetravianz-nightly-snapshots')
+             | list | length) > 0
+      failed_when: false
+
+    - name: Delete DLM role
       amazon.aws.iam_role:
         name: kubetravianz-dlm
         region: "{{ aws_region }}"
@@ -93,6 +104,14 @@
         name: "{{ iam_role_name }}"
         region: "{{ aws_region }}"
         state: absent
+      failed_when: false
+
+    - name: Delete managed policies
+      amazon.aws.iam_managed_policy:
+        policy_name: "{{ item }}"
+        region: "{{ aws_region }}"
+        state: absent
+      loop: [ kubetravianz-node, kubetravianz-dlm ]
       failed_when: false
 
     - name: Delete key pair
