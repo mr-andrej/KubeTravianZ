@@ -1,0 +1,28 @@
+---
+# EFS for the shared GameEngine/Prevention locks (RWX across web + cron pods)
+# and backup staging. Mount targets in the two worker subnets only.
+- name: Filesystem with mount targets
+  community.aws.efs:
+    name: "{{ efs_name }}"
+    region: "{{ aws_region }}"
+    state: present
+    performance_mode: generalPurpose
+    throughput_mode: bursting
+    encrypt: true
+    tags: "{{ common_tags }}"
+    targets:
+      - subnet_id: "{{ subnet_ids['kubetravianz-b'] }}"
+        security_groups: [ "sg-efs" ]
+      - subnet_id: "{{ subnet_ids['kubetravianz-c'] }}"
+        security_groups: [ "sg-efs" ]
+  register: efs
+
+- name: Export filesystem id (the efs-csi StorageClass needs it)
+  ansible.builtin.set_fact:
+    efs_id: "{{ efs.filesystem_id if efs.filesystem_id is defined else efs.id }}"
+
+- name: Persist for later playbooks
+  ansible.builtin.copy:
+    content: "{{ {'efs_id': efs_id} | to_nice_yaml }}"
+    dest: "{{ playbook_dir }}/group_vars/generated.yml"
+    mode: "0644"

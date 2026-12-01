@@ -1,0 +1,24 @@
+---
+# Nightly EBS snapshots of every volume on the tagged instances, keep 7.
+- name: Snapshot lifecycle policy
+  community.aws.dlm_lifecycle_policy:
+    region: "{{ aws_region }}"
+    state: present
+    description: kubetravianz-nightly-snapshots
+    execution_role_arn: "arn:aws:iam::{{ caller.account }}:role/kubetravianz-dlm"
+    policy_details:
+      ResourceTypes: [ VOLUME ]
+      TargetTags:
+        - Key: Project
+          Value: "{{ project }}"
+      Schedules:
+        - Name: nightly
+          CopyTags: true
+          TagsToAdd:
+            Project: "{{ project }}"
+          CreateRule:
+            Interval: 24
+            IntervalUnit: HOURS
+            Times: [ "03:17" ]
+          RetainRule:
+            Count: "{{ snapshot_keep }}"
