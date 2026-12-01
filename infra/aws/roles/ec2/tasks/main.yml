@@ -1,0 +1,56 @@
+---
+- name: Latest Ubuntu 24.04 ARM64 AMI (Canonical)
+  amazon.aws.ec2_ami_info:
+    region: "{{ aws_region }}"
+    owners: "{{ ami_owner }}"
+    filters:
+      name: "{{ ami_name_filter }}"
+      architecture: arm64
+      state: available
+  register: amis
+
+- name: Pick newest AMI
+  ansible.builtin.set_fact:
+    ami_id: "{{ (amis.images | sort(attribute='creation_date') | last).image_id }}"
+
+- name: Subnet ids by name
+  ansible.builtin.set_fact:
+    subnet_ids: "{{ subnet_results.results | items2dict(key_name='subnet.tags.Name', value_name='subnet.id') }}"
+
+- name: Instances
+  amazon.aws.ec2_instance:
+    name: "{{ project | lower }}-{{ item.name }}"
+    region: "{{ aws_region }}"
+    image_id: "{{ ami_id }}"
+    instance_type: "{{ instance_type }}"
+    key_name: "{{ keypair_name }}"
+    vpc_subnet_id: "{{ subnet_ids[item.subnet] }}"
+    security_groups:
+      - "sg-{{ item.role }}"
+    iam_instance_profile: "{{ iam_profile_name }}"
+    ebs_optimized: true
+    detailed_monitoring: false
+    metadata_options:
+      http_tokens: required        # IMDSv2 only
+      http_endpoint: enabled
+    volumes:
+      - device_name: /dev/sda1
+        ebs:
+          volume_type: gp3
+          volume_size: "{{ item.root_gb }}"
+          delete_on_termination: true
+    tags: "{{ common_tags | combine({'Role': item.role}) }}"
+    state: present
+    wait: true
+  loop: "{{ nodes }}"
+  register: ec2_instances
+
+- name: Elastic IPs for workers
+  amazon.aws.ec2_eip:
+    region: "{{ aws_region }}"
+    device_id: "{{ ec2_instances.results[nodes.index(item)].instances[0].instance_id }}"
+    release_on_disassociation: false
+    tags: "{{ common_tags | combine({'Name': project | lower + '-eip-' + item.name}) }}"
+    state: present
+  loop: "{{ nodes | selectattr('eip') | list }}"
+  register: eips
