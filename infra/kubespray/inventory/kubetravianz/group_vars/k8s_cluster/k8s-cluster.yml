@@ -1,0 +1,25 @@
+---
+# Kubespray overrides for KubeTravianZ. Everything not listed = Kubespray defaults.
+
+# Runtime and networking
+container_manager: containerd
+kube_network_plugin: calico
+# VXLAN: the AWS SGs already allow UDP 4789 between nodes; no BGP peering needed.
+calico_ipip_mode: Never
+calico_vxlan_mode: Always
+
+# DNS
+dns_domain: cluster.local
+
+# Addons
+metrics_server_enabled: true
+helm_enabled: true
+ingress_nginx_enabled: false   # we install our own DaemonSet with hostPort (doc 03)
+
+# No local Helm repo / registry mirrors; images come from upstream registries.
+kube_proxy_mode: ipvs
+
+# The apiserver cert must also be valid for cp-1's public IP (kubectl from
+# the admin machine reaches it via the SG 6443 rule, not the VPC address).
+supplementary_addresses_in_ssl_keys:
+  - 13.38.109.177
