@@ -1,0 +1,23 @@
+---
+- name: EC2 key pair (created once, private key saved locally)
+  amazon.aws.ec2_key:
+    name: "{{ keypair_name }}"
+    region: "{{ aws_region }}"
+    state: present
+  register: ec2_keypair
+
+- name: Save the private key (only when AWS just generated it)
+  ansible.builtin.copy:
+    content: "{{ ec2_keypair.key.private_key }}"
+    dest: "{{ keypair_local_path | expanduser }}"
+    mode: "0600"
+  when: ec2_keypair.changed and ec2_keypair.key.private_key is defined
+  no_log: true
+
+- name: Warn when the key already existed and we do not have the private part
+  ansible.builtin.debug:
+    msg: >-
+      Key pair {{ keypair_name }} already exists in AWS. Ansible cannot fetch
+      the private key retroactively; make sure you still have
+      {{ keypair_local_path }} or delete the pair and re-run.
+  when: not ec2_keypair.changed

@@ -1,0 +1,86 @@
+---
+- name: Node role (EC2 trust)
+  amazon.aws.iam_role:
+    name: "{{ iam_role_name }}"
+    region: "{{ aws_region }}"
+    assume_policy_document:
+      Version: "2012-10-17"
+      Statement:
+        - Effect: Allow
+          Principal: { Service: ec2.amazonaws.com }
+          Action: sts:AssumeRole
+    managed_policies:
+      # SSM Session Manager: emergency shell without opening SSH wider
+      - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+    state: present
+
+- name: Node inline policy (EFS, backup bucket, snapshot reads)
+  amazon.aws.iam_role_policy:
+    role_name: "{{ iam_role_name }}"
+    policy_name: kubetravianz-node
+    region: "{{ aws_region }}"
+    state: present
+    policy_document:
+      Version: "2012-10-17"
+      Statement:
+        - Sid: EFSMount
+          Effect: Allow
+          Action:
+            - elasticfilesystem:ClientMount
+            - elasticfilesystem:ClientWrite
+            - elasticfilesystem:DescribeFileSystems
+            - elasticfilesystem:DescribeMountTargets
+          Resource: "*"
+        - Sid: BackupBucket
+          Effect: Allow
+          Action: [ s3:PutObject, s3:GetObject, s3:ListBucket, s3:DeleteObject ]
+          Resource:
+            - "arn:aws:s3:::{{ backup_bucket }}"
+            - "arn:aws:s3:::{{ backup_bucket }}/*"
+        - Sid: SnapshotRead
+          Effect: Allow
+          Action: [ ec2:DescribeSnapshots, ec2:DescribeVolumes, ec2:DescribeInstances ]
+          Resource: "*"
+
+- name: Instance profile
+  amazon.aws.iam_instance_profile:
+    name: "{{ iam_profile_name }}"
+    region: "{{ aws_region }}"
+    role: "{{ iam_role_name }}"
+    state: present
+  register: instance_profile
+
+- name: DLM service role (for the snapshot lifecycle policy)
+  amazon.aws.iam_role:
+    name: kubetravianz-dlm
+    region: "{{ aws_region }}"
+    assume_policy_document:
+      Version: "2012-10-17"
+      Statement:
+        - Effect: Allow
+          Principal: { Service: dlm.amazonaws.com }
+          Action: sts:AssumeRole
+    state: present
+
+- name: DLM inline policy
+  amazon.aws.iam_role_policy:
+    role_name: kubetravianz-dlm
+    policy_name: kubetravianz-dlm
+    region: "{{ aws_region }}"
+    state: present
+    policy_document:
+      Version: "2012-10-17"
+      Statement:
+        - Effect: Allow
+          Action:
+            - ec2:CreateSnapshot
+            - ec2:CreateSnapshots
+            - ec2:DeleteSnapshot
+            - ec2:DescribeInstances
+            - ec2:DescribeVolumes
+            - ec2:DescribeSnapshots
+            - ec2:DescribeRegions
+          Resource: "*"
+        - Effect: Allow
+          Action: [ ec2:CreateTags ]
+          Resource: "arn:aws:ec2:*::snapshot/*"
