@@ -1,17 +1,92 @@
 {
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Sid": "KubeTravianZInfra",
-      "Effect": "Allow",
-      "Action": [
-        "ec2:*",
-        "elasticfilesystem:*",
-        "s3:*",
-        "dlm:*",
-        "iam:*"
-      ],
-      "Resource": "*"
-    }
-  ]
+	"Version": "2012-10-17",
+	"Statement": [
+		{
+			"Sid": "RegionalProvisioning",
+			"Effect": "Allow",
+			"Action": [
+				"ec2:*",
+				"elasticfilesystem:*",
+				"dlm:*"
+			],
+			"Resource": "*",
+			"Condition": {
+				"StringEquals": {
+					"aws:RequestedRegion": "eu-west-3"
+				}
+			}
+		},
+		{
+			"Sid": "BackupBucketsOnly",
+			"Effect": "Allow",
+			"Action": "s3:*",
+			"Resource": [
+				"arn:aws:s3:::kubetravianz-backups-*",
+				"arn:aws:s3:::kubetravianz-backups-*/*"
+			]
+		},
+		{
+			"Sid": "IAMReadOnlyDiscovery",
+			"Effect": "Allow",
+			"Action": [
+				"iam:Get*",
+				"iam:List*"
+			],
+			"Resource": "*"
+		},
+		{
+			"Sid": "IAMProjectScopedWrites",
+			"Effect": "Allow",
+			"Action": [
+				"iam:CreatePolicy",
+				"iam:DeletePolicy",
+				"iam:CreatePolicyVersion",
+				"iam:DeletePolicyVersion",
+				"iam:SetDefaultPolicyVersion",
+				"iam:TagPolicy",
+				"iam:UntagPolicy",
+				"iam:CreateRole",
+				"iam:DeleteRole",
+				"iam:UpdateRole",
+				"iam:UpdateRoleDescription",
+				"iam:TagRole",
+				"iam:UntagRole",
+				"iam:AttachRolePolicy",
+				"iam:DetachRolePolicy",
+				"iam:PutRolePolicy",
+				"iam:DeleteRolePolicy",
+				"iam:CreateInstanceProfile",
+				"iam:DeleteInstanceProfile",
+				"iam:AddRoleToInstanceProfile",
+				"iam:RemoveRoleFromInstanceProfile"
+			],
+			"Resource": [
+				"arn:aws:iam::264347118760:policy/kubetravianz*",
+				"arn:aws:iam::264347118760:role/kubetravianz*",
+				"arn:aws:iam::264347118760:instance-profile/kubetravianz*"
+			]
+		},
+		{
+			"Sid": "PassOnlyProjectRoles",
+			"Effect": "Allow",
+			"Action": "iam:PassRole",
+			"Resource": "arn:aws:iam::264347118760:role/kubetravianz*"
+		},
+		{
+			"Sid": "ServiceLinkedRolesForOurServicesOnly",
+			"Effect": "Allow",
+			"Action": "iam:CreateServiceLinkedRole",
+			"Resource": "arn:aws:iam::264347118760:role/aws-service-role/*",
+			"Condition": {
+				"StringLike": {
+					"iam:AWSServiceName": [
+						"elasticfilesystem.amazonaws.com",
+						"ec2.amazonaws.com",
+						"dlm.amazonaws.com",
+						"s3.amazonaws.com"
+					]
+				}
+			}
+		}
+	]
 }
