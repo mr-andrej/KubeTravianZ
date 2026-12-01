@@ -22,7 +22,7 @@ spec:
       annotations:
         # Datadog autodiscovery: built-in MariaDB integration against the
         # primary Service (user dd-agent, created once via init Job/admin).
-        ad.datadoghq.com/mariadb.check_names: '[ "mariadb" ]'
+        ad.datadoghq.com/mariadb.check_names: '[ "mysql" ]'
         ad.datadoghq.com/mariadb.init_configs: '[ {} ]'
         ad.datadoghq.com/mariadb.instances: '[ { "host": "{{ include "travianz.mariadbHost" . }}", "user": "dd-agent", "pass": "ddmonitoring" } ]'
     spec:
