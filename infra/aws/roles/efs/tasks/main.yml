@@ -24,9 +24,16 @@
         security_groups: [ "{{ efs_sg_info.security_groups[0].group_id }}" ]
   register: efs
 
-- name: Export filesystem id (the efs-csi StorageClass needs it)
+- name: Look up filesystem id (the efs-csi StorageClass needs it)
+  community.aws.efs_info:
+    region: "{{ aws_region }}"
+    tags:
+      Name: "{{ efs_name }}"
+  register: efs_info
+
+- name: Export filesystem id
   ansible.builtin.set_fact:
-    efs_id: "{{ efs.filesystem_id if efs.filesystem_id is defined else efs.id }}"
+    efs_id: "{{ efs_info.efs[0]['FileSystemId'] | default(efs_info.efs[0]['file_system_id']) }}"
 
 - name: Persist for later playbooks
   ansible.builtin.copy:
