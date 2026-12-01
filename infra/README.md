@@ -25,9 +25,12 @@ docker run --rm -it \
   -v "$HOME/.aws:/root/.aws:ro" \
   -v "$HOME/.ssh:/root/.ssh" \
   -e AWS_PROFILE=kubetravianz \
-  -w /work \
-  kubetravianz-ansible aws/site.yml
+  -w /work --entrypoint sh \
+  kubetravianz-ansible -c "cp ansible.cfg /tmp/ansible.cfg && ANSIBLE_CONFIG=/tmp/ansible.cfg ansible-playbook aws/site.yml"
 ```
+
+(The `cp` dance: Windows mounts are world-writable, and Ansible ignores
+ansible.cfg in world-writable dirs.)
 
 Creates: VPC + 3 subnets (one per AZ), default-deny security groups,
 IAM node role/profile, EC2 key pair (private key saved to
@@ -41,8 +44,8 @@ Re-running converges; it never duplicates.
 ```bash
 docker run --rm -it \
   -v "$PWD/infra:/work" -v "$HOME/.aws:/root/.aws:ro" \
-  -e AWS_PROFILE=kubetravianz -w /work \
-  kubetravianz-ansible aws/teardown.yml -e confirm_teardown=yes
+  -e AWS_PROFILE=kubetravianz -w /work --entrypoint sh \
+  kubetravianz-ansible -c "cp ansible.cfg /tmp/ansible.cfg && ANSIBLE_CONFIG=/tmp/ansible.cfg ansible-playbook aws/teardown.yml -e confirm_teardown=yes"
 ```
 
 ## Next
