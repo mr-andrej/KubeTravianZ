@@ -260,7 +260,7 @@
 <!-- ============================ DEPLOYMENT ARCHITECTURE ============================ -->
 <h2 id="s3">4. Deployment architecture (AWS)</h2>
 <div class="card">
-  <svg viewBox="0 0 940 870" style="width:100%;height:auto;background:#fffdf5;border-radius:8px" font-family="Verdana,Arial,sans-serif">
+  <svg viewBox="0 0 1180 700" style="width:100%;height:auto;background:#fffdf5;border-radius:8px" font-family="Verdana,Arial,sans-serif">
     <defs>
       <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
         <path d="M0,0 L10,5 L0,10 z" fill="#6fa31f"/>
@@ -277,133 +277,133 @@
       </style>
     </defs>
 
-    <!-- players -->
-    <rect class="bx" x="245" y="8" width="150" height="46" rx="8"/>
-    <text class="h" x="320" y="28" text-anchor="middle">Players</text>
-    <text class="s" x="320" y="44" text-anchor="middle">browser, HTTPS</text>
+    <!-- players + DNS -->
+    <rect class="bx" x="20" y="30" width="120" height="46" rx="8"/>
+    <text class="h" x="80" y="50" text-anchor="middle">Players</text>
+    <text class="s" x="80" y="66" text-anchor="middle">browser, HTTPS</text>
 
-    <!-- DNS layer -->
-    <rect class="bx" x="245" y="58" width="450" height="44" rx="8"/>
-    <text class="t" x="470" y="77" text-anchor="middle" font-weight="bold">DNS · kubetravianz.mrandrej.com (OVH)</text>
-    <text class="s" x="470" y="93" text-anchor="middle">2 A records · DNS round-robin · no health checks · client retry on failure</text>
+    <rect class="bx" x="190" y="20" width="330" height="66" rx="8"/>
+    <text class="t" x="355" y="40" text-anchor="middle" font-weight="bold">DNS · kubetravianz.mrandrej.com (OVH)</text>
+    <text class="s" x="355" y="57" text-anchor="middle">2 A records · DNS round-robin · no health checks</text>
+    <text class="s" x="355" y="73" text-anchor="middle">client retry picks the surviving IP on failure</text>
 
-    <!-- rejected alternative -->
-    <rect class="bx" x="720" y="8" width="200" height="46" rx="8" stroke-dasharray="5 3"/>
-    <text class="t" x="820" y="27" text-anchor="middle" font-weight="bold">AWS NLB: rejected</text>
-    <text class="s" x="820" y="43" text-anchor="middle">$18/mo = 9% of semester budget</text>
+    <rect class="bx" x="940" y="20" width="220" height="56" rx="8" stroke-dasharray="5 3"/>
+    <text class="t" x="1050" y="43" text-anchor="middle" font-weight="bold">AWS NLB: rejected</text>
+    <text class="s" x="1050" y="60" text-anchor="middle">$18/mo = 9% of semester budget</text>
 
-    <path class="ln" d="M320,54 L320,58"/>
+    <path class="ln" d="M140,53 L190,53"/>
 
-    <!-- EIPs -->
-    <rect class="bx" x="150" y="92" width="200" height="44" rx="8"/>
-    <text class="t" x="250" y="111" text-anchor="middle" font-weight="bold">EIP-1 · 15.236.48.4</text>
-    <text class="s" x="250" y="127" text-anchor="middle">worker-1 public IP</text>
-    <rect class="bx" x="590" y="92" width="200" height="44" rx="8"/>
-    <text class="t" x="690" y="111" text-anchor="middle" font-weight="bold">EIP-2 · 13.39.129.74</text>
-    <text class="s" x="690" y="127" text-anchor="middle">worker-2 public IP</text>
+    <!-- EIPs above their workers -->
+    <rect class="bx" x="610" y="90" width="170" height="36" rx="8"/>
+    <text class="t" x="695" y="106" text-anchor="middle" font-weight="bold">EIP-1 · 15.236.48.4</text>
+    <text class="s" x="695" y="120" text-anchor="middle">worker-1 public IP</text>
+    <rect class="bx" x="880" y="90" width="170" height="36" rx="8"/>
+    <text class="t" x="965" y="106" text-anchor="middle" font-weight="bold">EIP-2 · 13.39.129.74</text>
+    <text class="s" x="965" y="120" text-anchor="middle">worker-2 public IP</text>
 
-    <path class="ln" d="M380,102 C330,108 285,100 262,92"/>
-    <path class="ln" d="M560,102 C610,108 655,100 678,92"/>
+    <path class="ln" d="M330,60 C480,68 560,78 610,92"/>
+    <path class="ln" d="M380,76 C600,84 760,84 880,92"/>
 
     <!-- VPC -->
-    <rect class="vpc" x="60" y="152" width="820" height="706" rx="12"/>
-    <text class="h" x="470" y="176" text-anchor="middle">VPC 10.0.0.0/16 · eu-west-3 (Paris) · security groups default-deny</text>
+    <rect class="vpc" x="330" y="140" width="830" height="520" rx="12"/>
+    <text class="h" x="665" y="164" text-anchor="middle">VPC 10.0.0.0/16 · eu-west-3 (Paris) · security groups default-deny</text>
 
-    <!-- worker-1 -->
-    <rect class="zone" x="90" y="192" width="340" height="400" rx="10"/>
-    <text class="h" x="260" y="214" text-anchor="middle">AZ-b · worker-1</text>
-    <rect class="bx" x="105" y="224" width="310" height="40" rx="6"/>
-    <text class="t" x="260" y="241" text-anchor="middle" font-weight="bold">ingress-nginx (DaemonSet) · hostPort 80/443</text>
-    <text class="s" x="260" y="256" text-anchor="middle">sticky sessions via cookie</text>
-    <rect class="bx" x="105" y="272" width="310" height="44" rx="6"/>
-    <text class="t" x="260" y="290" text-anchor="middle" font-weight="bold">web pods ×2 (Deployment / ReplicaSet)</text>
-    <text class="s" x="260" y="306" text-anchor="middle">PHP 8.3 + Apache</text>
-    <rect class="bx" x="105" y="324" width="310" height="48" rx="6"/>
-    <text class="t" x="260" y="343" text-anchor="middle" font-weight="bold">MariaDB-0 PRIMARY (StatefulSet)</text>
-    <text class="s" x="260" y="359" text-anchor="middle">PVC local-path (EBS CSI next)</text>
-    <rect class="bx" x="105" y="380" width="310" height="40" rx="6"/>
-    <text class="t" x="260" y="397" text-anchor="middle" font-weight="bold">cron pod ×1 (Deployment)</text>
-    <text class="s" x="260" y="412" text-anchor="middle">game tick every 60 s</text>
-    <rect class="bx" x="105" y="428" width="310" height="40" rx="6"/>
-    <text class="t" x="260" y="445" text-anchor="middle" font-weight="bold">kubelet + kube-proxy</text>
-    <text class="s" x="260" y="460" text-anchor="middle">node agent + networking rules</text>
-    <rect class="bx" x="105" y="476" width="310" height="40" rx="6"/>
-    <text class="t" x="260" y="493" text-anchor="middle" font-weight="bold">calico (VXLAN mesh)</text>
-    <text class="s" x="260" y="508" text-anchor="middle">pod-to-pod network across nodes</text>
+    <!-- AZ-a control plane -->
+    <rect class="zone" x="350" y="190" width="250" height="380" rx="10"/>
+    <text class="h" x="365" y="212">AZ-a · cp-1 (control plane)</text>
+    <rect class="bx" x="365" y="224" width="220" height="46" rx="6"/>
+    <text class="t" x="475" y="243" text-anchor="middle" font-weight="bold">kube-apiserver :6443</text>
+    <text class="s" x="475" y="259" text-anchor="middle">front door of the cluster (REST API)</text>
+    <rect class="bx" x="365" y="278" width="220" height="46" rx="6"/>
+    <text class="t" x="475" y="297" text-anchor="middle" font-weight="bold">etcd</text>
+    <text class="s" x="475" y="313" text-anchor="middle">cluster's own database (all K8s state)</text>
+    <rect class="bx" x="365" y="332" width="220" height="46" rx="6"/>
+    <text class="t" x="475" y="351" text-anchor="middle" font-weight="bold">scheduler</text>
+    <text class="s" x="475" y="367" text-anchor="middle">decides which node runs each pod</text>
+    <rect class="bx" x="365" y="386" width="220" height="46" rx="6"/>
+    <text class="t" x="475" y="405" text-anchor="middle" font-weight="bold">controller-manager</text>
+    <text class="s" x="475" y="421" text-anchor="middle">runs the self-healing loops</text>
+    <rect class="bx" x="365" y="440" width="220" height="46" rx="6"/>
+    <text class="t" x="475" y="459" text-anchor="middle" font-weight="bold">kubectl (admin laptop)</text>
+    <text class="s" x="475" y="475" text-anchor="middle">SG rule: 6443 from admin IP only</text>
+    <rect class="bx" x="365" y="494" width="220" height="46" rx="6"/>
+    <text class="t" x="475" y="513" text-anchor="middle" font-weight="bold">EBS snapshot (DLM, nightly)</text>
+    <text class="s" x="475" y="529" text-anchor="middle">etcd disaster recovery</text>
 
-    <!-- worker-2 -->
-    <rect class="zone" x="510" y="192" width="340" height="400" rx="10"/>
-    <text class="h" x="680" y="214" text-anchor="middle">AZ-c · worker-2</text>
-    <rect class="bx" x="525" y="224" width="310" height="40" rx="6"/>
-    <text class="t" x="680" y="241" text-anchor="middle" font-weight="bold">ingress-nginx (DaemonSet) · hostPort 80/443</text>
-    <text class="s" x="680" y="256" text-anchor="middle">same rule set, second IP</text>
-    <rect class="bx" x="525" y="272" width="310" height="44" rx="6"/>
-    <text class="t" x="680" y="290" text-anchor="middle" font-weight="bold">web pods (HPA 2→4)</text>
-    <text class="s" x="680" y="306" text-anchor="middle">scales out under load</text>
-    <rect class="bx" x="525" y="324" width="310" height="48" rx="6"/>
-    <text class="t" x="680" y="343" text-anchor="middle" font-weight="bold">MariaDB-1 REPLICA</text>
-    <text class="s" x="680" y="359" text-anchor="middle">async binlog copy of primary</text>
-    <rect class="bx" x="525" y="380" width="310" height="40" rx="6"/>
-    <text class="t" x="680" y="397" text-anchor="middle" font-weight="bold">kubelet + kube-proxy</text>
-    <text class="s" x="680" y="412" text-anchor="middle">node agent + networking</text>
+    <!-- AZ-b worker-1 -->
+    <rect class="zone" x="620" y="190" width="250" height="380" rx="10"/>
+    <text class="h" x="635" y="212">AZ-b · worker-1</text>
+    <rect class="bx" x="635" y="224" width="220" height="36" rx="6"/>
+    <text class="t" x="745" y="239" text-anchor="middle" font-weight="bold">ingress-nginx (DaemonSet)</text>
+    <text class="s" x="745" y="254" text-anchor="middle">hostPort 80/443 · sticky cookies</text>
+    <rect class="bx" x="635" y="268" width="220" height="40" rx="6"/>
+    <text class="t" x="745" y="285" text-anchor="middle" font-weight="bold">web pods ×2 (Deployment)</text>
+    <text class="s" x="745" y="300" text-anchor="middle">PHP 8.3 + Apache · ReplicaSet</text>
+    <rect class="bx" x="635" y="316" width="220" height="46" rx="6"/>
+    <text class="t" x="745" y="335" text-anchor="middle" font-weight="bold">MariaDB-0 PRIMARY (StatefulSet)</text>
+    <text class="s" x="745" y="351" text-anchor="middle">PVC local-path (EBS CSI next)</text>
+    <rect class="bx" x="635" y="372" width="220" height="36" rx="6"/>
+    <text class="t" x="745" y="387" text-anchor="middle" font-weight="bold">cron pod ×1 (Deployment)</text>
+    <text class="s" x="745" y="402" text-anchor="middle">game tick every 60 s</text>
+    <rect class="bx" x="635" y="416" width="220" height="36" rx="6"/>
+    <text class="t" x="745" y="431" text-anchor="middle" font-weight="bold">kubelet + kube-proxy</text>
+    <text class="s" x="745" y="446" text-anchor="middle">node agent + networking rules</text>
+    <rect class="bx" x="635" y="460" width="220" height="36" rx="6"/>
+    <text class="t" x="745" y="475" text-anchor="middle" font-weight="bold">calico (VXLAN mesh)</text>
+    <text class="s" x="745" y="490" text-anchor="middle">pod-to-pod network across nodes</text>
 
-    <!-- EFS + S3 -->
-    <rect class="bx" x="150" y="640" width="250" height="56" rx="8"/>
-    <text class="t" x="275" y="662" text-anchor="middle" font-weight="bold">EFS (NFS, multi-AZ)</text>
-    <text class="s" x="275" y="679" text-anchor="middle">RWX: cron lock files shared by web + cron</text>
-    <rect class="bx" x="540" y="640" width="250" height="56" rx="8"/>
-    <text class="t" x="665" y="662" text-anchor="middle" font-weight="bold">S3 backup bucket</text>
-    <text class="s" x="665" y="679" text-anchor="middle">nightly mysqldump from the replica</text>
+    <!-- AZ-c worker-2 -->
+    <rect class="zone" x="890" y="190" width="250" height="380" rx="10"/>
+    <text class="h" x="905" y="212">AZ-c · worker-2</text>
+    <rect class="bx" x="905" y="224" width="220" height="36" rx="6"/>
+    <text class="t" x="1015" y="239" text-anchor="middle" font-weight="bold">ingress-nginx (DaemonSet)</text>
+    <text class="s" x="1015" y="254" text-anchor="middle">hostPort 80/443 · same rules</text>
+    <rect class="bx" x="905" y="268" width="220" height="40" rx="6"/>
+    <text class="t" x="1015" y="285" text-anchor="middle" font-weight="bold">web pods (HPA 2→4)</text>
+    <text class="s" x="1015" y="300" text-anchor="middle">scales out under load</text>
+    <rect class="bx" x="905" y="316" width="220" height="46" rx="6"/>
+    <text class="t" x="1015" y="335" text-anchor="middle" font-weight="bold">MariaDB-1 REPLICA</text>
+    <text class="s" x="1015" y="351" text-anchor="middle">async binlog copy of primary</text>
+    <rect class="bx" x="905" y="372" width="220" height="36" rx="6"/>
+    <text class="t" x="1015" y="387" text-anchor="middle" font-weight="bold">kubelet + kube-proxy</text>
+    <text class="s" x="1015" y="402" text-anchor="middle">node agent + networking</text>
 
-    <!-- cp-1 control plane, wide box at the bottom -->
-    <rect class="zone" x="90" y="736" width="760" height="106" rx="10"/>
-    <text class="h" x="470" y="758" text-anchor="middle">AZ-a · cp-1 — control plane (manages the nodes, no player traffic)</text>
-    <rect class="bx" x="110" y="770" width="138" height="52" rx="6"/>
-    <text class="t" x="179" y="790" text-anchor="middle" font-weight="bold">kube-apiserver</text>
-    <text class="s" x="179" y="806" text-anchor="middle">REST front door :6443</text>
-    <rect class="bx" x="262" y="770" width="138" height="52" rx="6"/>
-    <text class="t" x="331" y="790" text-anchor="middle" font-weight="bold">etcd</text>
-    <text class="s" x="331" y="806" text-anchor="middle">all K8s state</text>
-    <rect class="bx" x="414" y="770" width="138" height="52" rx="6"/>
-    <text class="t" x="483" y="790" text-anchor="middle" font-weight="bold">scheduler</text>
-    <text class="s" x="483" y="806" text-anchor="middle">pod → node</text>
-    <rect class="bx" x="566" y="770" width="138" height="52" rx="6"/>
-    <text class="t" x="635" y="790" text-anchor="middle" font-weight="bold">controller-mgr</text>
-    <text class="s" x="635" y="806" text-anchor="middle">self-healing loops</text>
-    <rect class="bx" x="718" y="770" width="118" height="52" rx="6"/>
-    <text class="t" x="777" y="790" text-anchor="middle" font-weight="bold">DLM snapshots</text>
-    <text class="s" x="777" y="806" text-anchor="middle">etcd + volumes</text>
+    <!-- shared services -->
+    <rect class="bx" x="620" y="600" width="250" height="52" rx="8"/>
+    <text class="t" x="745" y="621" text-anchor="middle" font-weight="bold">EFS (NFS, multi-AZ)</text>
+    <text class="s" x="745" y="637" text-anchor="middle">RWX: cron lock files shared by web + cron</text>
+    <rect class="bx" x="890" y="600" width="250" height="52" rx="8"/>
+    <text class="t" x="1015" y="621" text-anchor="middle" font-weight="bold">S3 backup bucket</text>
+    <text class="s" x="1015" y="637" text-anchor="middle">nightly mysqldump from the replica</text>
 
     <!-- flows -->
-    <path class="ln" d="M250,136 L250,224"/>
-    <path class="ln" d="M690,136 L690,224"/>
-    <text class="s" x="257" y="184">:80/:443</text>
-    <text class="s" x="697" y="184">:80/:443</text>
+    <path class="ln" d="M695,126 L695,224"/>
+    <path class="ln" d="M965,126 L965,224"/>
+    <text class="s" x="702" y="178">:80/:443</text>
+    <text class="s" x="972" y="178">:80/:443</text>
 
-    <path class="ln" d="M260,264 L260,272"/>
-    <path class="ln" d="M260,316 L260,324"/>
-    <path class="ln" d="M680,264 L680,272"/>
+    <path class="ln" d="M745,260 L745,268"/>
+    <path class="ln" d="M745,308 L745,316"/>
+    <path class="ln" d="M1015,260 L1015,268"/>
 
-    <!-- worker-2 web to primary -->
-    <path class="ln" d="M525,294 L480,294 L480,336 L415,336"/>
-    <text class="s" x="470" y="286" text-anchor="middle">mysqli :3306</text>
+    <!-- worker-2 web pods to primary (mysqli), gutter channel -->
+    <path class="ln" d="M905,288 L882,288 L882,330 L855,330"/>
+    <text class="s" x="886" y="280" text-anchor="start">mysqli :3306</text>
 
-    <!-- binlog -->
-    <path class="lnd" d="M415,348 L525,348"/>
-    <text class="s" x="470" y="340" text-anchor="middle">binlog replication</text>
+    <!-- binlog replication, zone gutter -->
+    <path class="lnd" d="M855,339 L905,339"/>
+    <text class="s" x="880" y="331" text-anchor="middle">binlog</text>
 
-    <!-- web + cron to EFS via inter-zone gutter -->
-    <path class="ln" d="M415,294 L446,294 L446,662 L400,662"/>
-    <path class="ln" d="M415,400 L456,400 L456,676 L400,676"/>
+    <!-- web + cron to EFS, left gutter channels -->
+    <path class="ln" d="M635,288 L608,288 L608,626 L620,626"/>
+    <path class="ln" d="M635,390 L604,390 L604,638 L620,638"/>
 
-    <!-- replica to S3 -->
-    <path class="lnd" d="M525,344 L488,344 L488,668 L540,668"/>
+    <!-- replica to S3, right gutter channel -->
+    <path class="lnd" d="M1125,339 L1150,339 L1150,626 L1140,626"/>
 
-    <!-- control plane manages workers -->
-    <path class="lnd" d="M300,736 L270,592"/>
-    <path class="lnd" d="M640,736 L670,592"/>
-    <text class="s" x="255" y="668" text-anchor="middle" transform="rotate(-90 255 668)">manages</text>
-    <text class="s" x="685" y="668" text-anchor="middle" transform="rotate(90 685 668)">manages</text>
+    <!-- cp-1 manages workers (short gutter hint) -->
+    <path class="lnd" d="M600,380 L616,380"/>
+    <text class="s" x="608" y="376" text-anchor="middle" font-size="9">manages</text>
   </svg>
 
   <p><b>Traffic entry:</b> OVH DNS holds two A records for the domain and hands both to every client
