@@ -20,7 +20,7 @@ TravianZ on self-hosted Kubernetes (Kubespray on AWS EC2)
 
 ### Key decisions
 
-- **Cluster:** Kubespray, containerd, calico, 3x t4g.medium (ARM64), all on-demand
+- **Cluster:** Kubespray, containerd, calico, 3x m7i-flex.large (x86_64, Free Tier-eligible), all on-demand
 - **Ingress:** ingress-nginx `hostPort` 80/443 + 2 Elastic IPs, no AWS LB
 - **TLS/DNS:** cert-manager + Let's Encrypt + sslip.io
 - **Game cron:** singleton Deployment, 60 s ticks (not CronJob)

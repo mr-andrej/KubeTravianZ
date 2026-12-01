@@ -60,14 +60,14 @@ flowchart TB
   Autoscaler/Karpenter noted as the "real world" upgrade, not built: ASG
   machinery vs demo value).
 
-## Budget - reliability-first, $200 credits, t4g (ARM64)
+## Budget - reliability-first, $200 credits, m7i-flex (x86_64)
 
-On-demand reference: t4g.medium = $0.0384/h = **$28.05/mo**. No spot anywhere:
+On-demand reference: m7i-flex.large = $0.0384/h = **$28.05/mo**. No spot anywhere:
 availability is the point of this build.
 
 | Item | Monthly |
 |---|---|
-| 3x t4g.medium on-demand (24/7) | $84.15 |
+| 3x m7i-flex.large on-demand (24/7) | $84.15 |
 | 2 Elastic IPs (workers) | $7.20 |
 | EBS gp3 ~90 GB (etcd + 2x MariaDB PVCs + root) | ~$7.20 |
 | EFS + S3 backups | ~$1.00 |
@@ -87,7 +87,7 @@ playbook with **zero DNS/cert churn**; that is exactly what the EIPs buy.
 The course calendar decides the duty cycle; the Ansible teardown/rebuild
 rehearsal (doc 02) guarantees pausing never costs setup time.
 
-Optimizations kept (cheap, not fragile): ARM64 t4g pricing, no AWS LB
+Optimizations kept (cheap, not fragile): x86_64 t4g pricing, no AWS LB
 (ingress hostPort, doc 03), Datadog free tier, Let's Encrypt, sslip.io.
 
 Check the credit **expiry date** in the console: runway math means nothing if

@@ -29,7 +29,7 @@ reproduce. If you click it in the console, write the playbook the same day.
    `sg-controlplane`, `sg-worker`, `sg-efs`.
 4. Key pair (ed25519), store the private key locally only.
 5. Allocate 2 Elastic IPs.
-6. Launch 3x t4g.medium Ubuntu 24.04 ARM64 (one per subnet), EBS gp3
+6. Launch 3x m7i-flex.large Ubuntu 24.04 x86_64 (one per subnet), EBS gp3
    (20/30/30 GB), instance profile `kubetravianz-node` (create it first:
    SSM, EFS, S3, snapshot permissions).
 7. Associate EIP-1 to worker-1, EIP-2 to worker-2.
@@ -85,7 +85,7 @@ Order matters; each step has a verify before moving on.
 
 ## Phase 4 - TravianZ application
 
-1. GitHub Actions: build `linux/arm64` image, push to GHCR, bump tag in the
+1. GitHub Actions: build `linux/amd64` image, push to GHCR, bump tag in the
    deploy repo. (`php -l`, tests, `docker compose config` in CI first.)
 2. Helm chart `deploy/charts/travianz/`: web Deployment (HPA 2-4, sticky
    sessions), cron singleton Deployment, MariaDB StatefulSet (primary +

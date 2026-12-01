@@ -37,6 +37,6 @@ high-res export.
 | SSO | dex as hub, Keycloak as identity store | Teacher requires DEX; Keycloak is the user DB | dex static users only (thin demo) |
 | Monitoring | Datadog free tier + Headlamp | Teacher requires dashboard; 5 hosts free | Prometheus+Grafana (RAM on 4GB nodes) |
 | Backups | mysqldump CronJob to EFS to S3, EBS snapshots nightly | Bonus track, cheap | none |
-| Node sizing | 3x t4g.medium (ARM64), all on-demand, multi-AZ | Reliability-first: no spot interruptions; ~$105/mo at 24/7, less when paused | Spot workers (interruption risk), t3.medium (x86, pricier) |
+| Node sizing | 3x m7i-flex.large (x86_64, Free Tier-eligible), all on-demand, multi-AZ | Reliability-first: no spot interruptions; ~$105/mo at 24/7, less when paused | Spot workers (interruption risk), t3.medium (x86, pricier) |
 | Ingress IPs | 2 Elastic IPs pinned to workers | Public endpoints never change; certs/DNS immortal across restarts | Ephemeral IPs + sslip re-render (friction on resume) |
 | Database HA | MariaDB primary + replica, one per AZ | Survives worker/AZ loss; manual failover runbook | Single DB pod (single point of failure) |

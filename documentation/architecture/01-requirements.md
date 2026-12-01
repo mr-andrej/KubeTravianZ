@@ -11,7 +11,7 @@ and the doc that describes it.
 | 3 subnets, 1 instance each | 3 public subnets across 3 AZs, one EC2 per subnet | 02 |
 | Default-deny security groups | SG per role (cp / worker), explicit allows only | 02 |
 | IAM, not root | IAM user + role for EC2 (SSM, EFS, S3, snapshots); root untouched | 02 |
-| 3 EC2: 1 control plane + 2 workers | t4g.medium x3 (ARM64, all on-demand), workers carry 2 Elastic IPs | 02 |
+| 3 EC2: 1 control plane + 2 workers | m7i-flex.large x3 (x86_64, all on-demand), workers carry 2 Elastic IPs | 02 |
 | Ansible / Kubespray | Kubespray playbook from admin machine (`infra/`) | 02 |
 | Load-scaling scripts | HPA on web + k6 load script + manual worker-join playbook | 07 |
 | DEX everywhere | dex fronts ArgoCD and Headlamp; Keycloak as user store | 06 |

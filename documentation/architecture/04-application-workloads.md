@@ -133,8 +133,8 @@ write-heavy and read-replica lag would show up as phantom game state.
 One image (`Dockerfile` in repo root, php:8.3-apache + ext) serves web, cron,
 and the DB-init Job; only the command differs. Source code is baked into the
 image for K8s (the compose bind-mount is a dev-only convenience). Built by
-GitHub Actions, pushed to GHCR, rolled out by ArgoCD (doc 05). **ARM64:**
-nodes are t4g (Graviton), so CI builds `linux/arm64` via docker buildx/QEMU
+GitHub Actions, pushed to GHCR, rolled out by ArgoCD (doc 05). **x86_64:**
+nodes are m7i-flex (x86), so CI builds `linux/amd64` via docker buildx/QEMU
 (php:8.3-apache is multi-arch, extensions compile cleanly on arm64); building
 `linux/amd64` too costs one extra flag and keeps local docker-on-x86 dev
 working from the same tag.
