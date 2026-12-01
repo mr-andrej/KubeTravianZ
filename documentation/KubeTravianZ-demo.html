@@ -457,6 +457,19 @@
 </div>
 
 <div class="card">
+  <h3>Security posture (the quiet checklist points)</h3>
+  <table>
+    <tr><th>Control</th><th>Where it lives</th></tr>
+    <tr><td>Security groups default-deny; explicit ports only</td><td>80/443 world, SSH+6443 home IP only, everything else VPC-internal</td></tr>
+    <tr><td>IAM user, never root; least-privilege policy</td><td>Region-locked to eu-west-3, project-prefix ARNs, PassRole restricted</td></tr>
+    <tr><td>IMDSv2 required on all nodes</td><td>Metadata service hardened; hop limit 2 lets CSI pods use it intentionally</td></tr>
+    <tr><td>HTTPS by default</td><td>Let's Encrypt via cert-manager; HTTP gets a 308 upgrade</td></tr>
+    <tr><td>Secrets discipline</td><td>DB/cron keys from a Secret (Sealed Secrets next); nothing sensitive in plaintext git; CI guards templates</td></tr>
+    <tr><td>Attack surface</td><td>No phpMyAdmin in the cluster; DB access via kubectl exec only; wizard removed from the image</td></tr>
+  </table>
+</div>
+
+<div class="card">
   <h3>High availability: what survives what</h3>
   <table>
     <tr><th>Failure</th><th>What happens</th><th>Recovery</th></tr>
@@ -711,6 +724,14 @@ worker-2   Ready    <none>          v1.32.8</pre>
 </div><!-- /.wrapper -->
 
 <div class="foot">
+  <div style="display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin-bottom:14px;font-size:.95em">
+    <div><b>Live demo</b><br><a href="https://kubetravianz.mrandrej.com">kubetravianz.mrandrej.com</a></div>
+    <div><b>Repository</b><br><a href="https://github.com/mr-andrej/KubeTravianZ">github.com/mr-andrej/KubeTravianZ</a></div>
+    <div><b>Wiki</b><br>architecture docs + decision table</div>
+  </div>
+  <div style="margin-bottom:14px;color:#7a6a4a">
+    76 commits this project · 48 CI runs · 12+ provision runs to clean · 3/3 nodes Ready · 0 player-visible downtime during updates
+  </div>
   <img src="../gpack/travian_default/images/footer_logo.gif" alt="TravianZ"><br>
   KubeTravianZ — school project. Game engine: TravianZ (open source). Not affiliated with Travian Games.<br>
   Built with Docker, Kubernetes, Kubespray, Ansible, Helm and an unreasonable number of re-runs.
