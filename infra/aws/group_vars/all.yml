@@ -1,0 +1,43 @@
+---
+# Single source of truth for the AWS foundation. Change here, re-run site.yml.
+
+aws_region: eu-west-3            # Paris
+project: KubeTravianZ
+
+vpc_cidr: 10.0.0.0/16
+subnets:
+  - { name: kubetravianz-a, cidr: 10.0.1.0/24, az: "{{ aws_region }}a" }
+  - { name: kubetravianz-b, cidr: 10.0.2.0/24, az: "{{ aws_region }}b" }
+  - { name: kubetravianz-c, cidr: 10.0.3.0/24, az: "{{ aws_region }}c" }
+
+instance_type: t4g.medium        # ARM64 Graviton, all on-demand
+ami_name_filter: "ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-arm64-server-*"
+ami_owner: "099720109477"        # Canonical
+
+nodes:
+  - { name: cp-1,     role: controlplane, subnet: kubetravianz-a, root_gb: 20, eip: false }
+  - { name: worker-1, role: worker,       subnet: kubetravianz-b, root_gb: 30, eip: true  }
+  - { name: worker-2, role: worker,       subnet: kubetravianz-c, root_gb: 30, eip: true  }
+
+keypair_name: kubetravianz
+# Where the generated private key is saved on the machine running Ansible.
+keypair_local_path: ~/.ssh/kubetravianz.pem
+
+iam_role_name: kubetravianz-node
+iam_profile_name: kubetravianz-node
+
+efs_name: kubetravianz-locks
+
+# Bucket names are global; the account id suffix is appended at runtime.
+backup_bucket_prefix: kubetravianz-backups
+backup_retention_days: 30
+
+snapshot_keep: 7
+
+# Admin SSH source. "x.x.x.x/32" = replace with your current public IP.
+# The playbooks refuse to open 0.0.0.0/0 for SSH.
+admin_cidr: "0.0.0.0/0"          # TODO: lock down before first real run
+
+common_tags:
+  Project: "{{ project }}"
+  ManagedBy: ansible

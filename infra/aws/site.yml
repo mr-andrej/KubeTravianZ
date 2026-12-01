@@ -1,0 +1,44 @@
+---
+# Builds the full AWS foundation for KubeTravianZ, idempotently.
+#
+#   ansible-playbook aws/site.yml
+#
+# Order matters: network first, then access, then compute, then storage.
+- name: AWS foundation
+  hosts: localhost
+  gather_facts: false
+  vars_files:
+    - group_vars/all.yml
+
+  pre_tasks:
+    - name: Refuse a world-open SSH rule
+      ansible.builtin.fail:
+        msg: >-
+          admin_cidr is 0.0.0.0/0 in infra/aws/group_vars/all.yml.
+          Set it to your current public IP (x.x.x.x/32) first.
+      when: admin_cidr == "0.0.0.0/0"
+
+    - name: AWS account facts (for the globally-unique bucket name)
+      amazon.aws.aws_caller_info:
+      register: caller
+
+    - name: Runtime values
+      ansible.builtin.set_fact:
+        backup_bucket: "{{ backup_bucket_prefix }}-{{ caller.account }}"
+
+  roles:
+    - vpc
+    - security_groups
+    - iam
+    - keypair
+    - ec2
+    - efs
+    - s3
+    - dlm
+
+  post_tasks:
+    - name: Summary
+      ansible.builtin.debug:
+        msg: >-
+          Foundation up. Next: infra/kubespray inventory from EC2 tags,
+          then ansible-playbook cluster.yml.
