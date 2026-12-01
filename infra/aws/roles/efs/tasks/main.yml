@@ -25,15 +25,16 @@
   register: efs
 
 - name: Look up filesystem id (the efs-csi StorageClass needs it)
-  community.aws.efs_info:
-    region: "{{ aws_region }}"
-    tags:
-      Name: "{{ efs_name }}"
-  register: efs_info
+  ansible.builtin.command: >
+    aws efs describe-file-systems --region {{ aws_region }}
+    --query "FileSystems[?Name=='{{ efs_name }}'].FileSystemId | [0]"
+    --output text
+  register: efs_id_result
+  changed_when: false
 
 - name: Export filesystem id
   ansible.builtin.set_fact:
-    efs_id: "{{ efs_info.efs[0]['FileSystemId'] | default(efs_info.efs[0]['file_system_id']) }}"
+    efs_id: "{{ efs_id_result.stdout }}"
 
 - name: Persist for later playbooks
   ansible.builtin.copy:

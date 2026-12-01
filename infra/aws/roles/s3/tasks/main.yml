@@ -1,5 +1,5 @@
 ---
-- name: Backup bucket (private, 30-day lifecycle)
+- name: Backup bucket (private)
   amazon.aws.s3_bucket:
     name: "{{ backup_bucket }}"
     region: "{{ aws_region }}"
@@ -10,7 +10,13 @@
       block_public_policy: true
       restrict_public_buckets: true
     tags: "{{ common_tags }}"
-    lifecycle:
-      - id: expire-old-dumps
-        status: enabled
-        expiration_days: "{{ backup_retention_days }}"
+
+- name: 30-day expiry lifecycle
+  community.aws.s3_lifecycle:
+    name: "{{ backup_bucket }}"
+    region: "{{ aws_region }}"
+    state: present
+    rule_id: expire-old-dumps
+    status: enabled
+    expiration_days: "{{ backup_retention_days }}"
+    prefix: ""
