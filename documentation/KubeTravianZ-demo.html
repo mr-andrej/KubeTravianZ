@@ -583,8 +583,8 @@
         Game running locally (compose) and in minikube · CI/CD green (lint, tests, image) ·
         AWS foundation fully automated · Kubernetes cluster 3/3 Ready ·
         <b>Game live on AWS</b>: DB seeded by init Job, cron ticking every 60 s,
-        login verified through the Elastic IPs (ingress + hosts-file for now) ·
-        EFS shared locks, local-path DB volume
+        EFS shared locks · served at <b>https://kubetravianz.mrandrej.com</b>
+        (OVH domain → Elastic IPs, Let's Encrypt via cert-manager, HTTP→HTTPS redirect)
       </td>
       <td>
         OVH domain → EIPs + Let's Encrypt TLS (replaces hosts-file) · ArgoCD GitOps ·
