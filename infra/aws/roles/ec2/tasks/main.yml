@@ -34,6 +34,9 @@
     metadata_options:
       http_tokens: required        # IMDSv2 only
       http_endpoint: enabled
+      # 2 so pods (EFS/EBS CSI controllers) can use the instance profile too;
+      # default 1 confines IMDS to the host network namespace.
+      http_put_response_hop_limit: 2
     volumes:
       - device_name: /dev/sda1
         ebs:

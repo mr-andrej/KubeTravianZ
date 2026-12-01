@@ -12,8 +12,17 @@
           Action:
             - elasticfilesystem:ClientMount
             - elasticfilesystem:ClientWrite
+            - elasticfilesystem:ClientRootAccess
             - elasticfilesystem:DescribeFileSystems
             - elasticfilesystem:DescribeMountTargets
+          Resource: "*"
+        - Sid: EFSAccessPoints
+          Effect: Allow
+          Action:
+            - elasticfilesystem:CreateAccessPoint
+            - elasticfilesystem:DeleteAccessPoint
+            - elasticfilesystem:DescribeAccessPoints
+            - elasticfilesystem:TagResource
           Resource: "*"
         - Sid: BackupBucket
           Effect: Allow
