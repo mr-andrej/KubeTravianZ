@@ -261,9 +261,15 @@
 </div>
 
 <!-- ============================ DEPLOYMENT ARCHITECTURE ============================ -->
-<h2 id="s3">4. Deployment architecture (AWS)</h2>
+<h2 id="s3">4. Deployment architecture (AWS) — real vs target</h2>
 <div class="card">
   <h3 style="margin-top:8px;">Conceptual view — what talks to what</h3>
+  <p><b>Real today:</b> 1 control plane + 2 workers, web ×2, cron ×1, one MariaDB
+  <b>primary on worker-2</b> (scheduler-chosen placement, pinned by its local-path PV),
+  ingress on both EIPs, EFS locks, Datadog on all 3 nodes.
+  <b style="color:#d32f2f">Red dashed</b> = target/planned (gap analysis): the MariaDB
+  replica in the second AZ, plus EBS CSI for proper zonal DB volumes.
+  Everything else on the diagram exists and is running.</p>
 <svg viewBox="0 0 1180 580" style="width:100%;height:auto;background:#ffffff;border-radius:8px" font-family="Verdana,Arial,sans-serif">
     <defs>
       <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -277,6 +283,7 @@
         .s { font-size:10.5px; fill:#555555; }
         .ln { stroke:#4d7514; stroke-width:1.6; fill:none; marker-end:url(#arr); }
         .lnd { stroke:#b8860b; stroke-width:1.3; stroke-dasharray:5 3; fill:none; marker-end:url(#arr); }
+        .planned { stroke:#d32f2f; stroke-width:1.5; stroke-dasharray:6 4; }
       </style>
     </defs>
 
@@ -327,9 +334,9 @@
     <rect class="bx" x="695" y="350" width="130" height="40" rx="4"/>
     <text class="t" x="760" y="367" text-anchor="middle" font-weight="bold">web pods</text>
     <text class="s" x="760" y="382" text-anchor="middle">HPA 2→4</text>
-    <rect class="bx" x="545" y="416" width="130" height="48" rx="4"/>
+    <rect class="bx planned" x="545" y="416" width="130" height="48" rx="4"/>
     <text class="t" x="610" y="435" text-anchor="middle" font-weight="bold">MariaDB-1</text>
-    <text class="s" x="610" y="450" text-anchor="middle">REPLICA</text>
+    <text class="s" x="610" y="450" text-anchor="middle">REPLICA · planned</text>
     <rect class="bx" x="695" y="416" width="130" height="48" rx="4"/>
     <text class="t" x="760" y="435" text-anchor="middle" font-weight="bold">kubelet</text>
     <text class="s" x="760" y="450" text-anchor="middle">+ kube-proxy</text>
@@ -410,6 +417,7 @@
         .s { font-size:10.5px; fill:#6b5b3e; }
         .ln { stroke:#6fa31f; stroke-width:1.8; fill:none; marker-end:url(#arr); }
         .lnd { stroke:#b8860b; stroke-width:1.4; stroke-dasharray:4 3; fill:none; marker-end:url(#arr); }
+        .planned { stroke:#d32f2f; stroke-width:1.5; stroke-dasharray:6 4; }
       </style>
     </defs>
 
@@ -497,8 +505,8 @@
     <rect class="bx" x="905" y="278" width="220" height="40" rx="6"/>
     <text class="t" x="1015" y="295" text-anchor="middle" font-weight="bold">web pods (HPA 2→4)</text>
     <text class="s" x="1015" y="310" text-anchor="middle">scales out under load</text>
-    <rect class="bx" x="905" y="326" width="220" height="46" rx="6"/>
-    <text class="t" x="1015" y="345" text-anchor="middle" font-weight="bold">MariaDB-1 REPLICA</text>
+    <rect class="bx planned" x="905" y="326" width="220" height="46" rx="6"/>
+    <text class="t" x="1015" y="345" text-anchor="middle" font-weight="bold">MariaDB-1 REPLICA · planned</text>
     <text class="s" x="1015" y="361" text-anchor="middle">async binlog copy of primary</text>
     <rect class="bx" x="905" y="382" width="220" height="36" rx="6"/>
     <text class="t" x="1015" y="397" text-anchor="middle" font-weight="bold">kubelet + kube-proxy</text>
