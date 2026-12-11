@@ -1,0 +1,30 @@
+# ArgoCD Application for the TravianZ game chart.
+# The cluster converges on whatever this repo (test branch) says.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: travianz
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/mr-andrej/KubeTravianZ.git
+    targetRevision: test
+    path: deploy/charts/travianz
+    helm:
+      values: |
+        image:
+          repository: kubetravianz-web
+          tag: citest
+          pullPolicy: IfNotPresent
+        game:
+          publicUrl: http://localhost:8082/
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+  syncPolicy:
+    automated:
+      prune: true       # delete resources removed from git
+      selfHeal: true    # revert manual kubectl edits back to git state
+    syncOptions:
+      - CreateNamespace=true
