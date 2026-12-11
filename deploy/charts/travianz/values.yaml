@@ -34,6 +34,7 @@ secrets:
   mhPassword: mhpass123
   supportPassword: supportpass123
   adminPassword: adminpass
+  replPassword: replpass123
 
 # --- Database ---------------------------------------------------------------
 mariadb:

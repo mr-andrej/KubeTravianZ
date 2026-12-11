@@ -1,0 +1,81 @@
+{{- if .Values.mariadb.replica.enabled }}
+# Replication bootstrap (idempotent): creates the repl user on the primary,
+# dumps with binlog coordinates, restores into mariadb-1, points and starts
+# replication. Skips everything if mariadb-1 already replicates.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Release.Name }}-mariadb-replica-init
+  labels:
+    {{- include "travianz.labels" . | nindent 4 }}
+    app.kubernetes.io/component: replica-init
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-weight": "6"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 3
+  template:
+    metadata:
+      labels:
+        {{- include "travianz.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: replica-init
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: bootstrap
+          image: {{ .Values.mariadb.image }}
+          env:
+            - name: ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Release.Name }}-secrets
+                  key: db-root-password
+            - name: REPL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Release.Name }}-secrets
+                  key: repl-password
+            - name: HEADLESS
+              value: {{ .Release.Name }}-mariadb-headless
+          command: [ "bash", "-ec" ]
+          args:
+            - |
+              P0="mariadb-0.${HEADLESS}"
+              P1="mariadb-1.${HEADLESS}"
+
+              echo "replica-init: waiting for both pods"
+              for host in "$P0" "$P1"; do
+                until mariadb -h "$host" -uroot -p"$ROOT_PASSWORD" -e "SELECT 1" >/dev/null 2>&1; do sleep 5; done
+              done
+
+              already=$(mariadb -h "$P1" -uroot -p"$ROOT_PASSWORD" -e "SHOW REPLICA STATUS\G" 2>/dev/null | grep -c "Replica_IO_Running: Yes" || true)
+              if [ "$already" -ge 1 ]; then
+                echo "replica-init: replication already running, nothing to do"
+                exit 0
+              fi
+
+              echo "replica-init: creating replication user on primary"
+              mariadb -h "$P0" -uroot -p"$ROOT_PASSWORD" -e \
+                "CREATE USER IF NOT EXISTS 'repl'@'%' IDENTIFIED BY '${REPL_PASSWORD}';
+                 GRANT REPLICATION SLAVE ON *.* TO 'repl'@'%'; FLUSH PRIVILEGES;"
+
+              echo "replica-init: dumping primary with binlog coordinates"
+              mysqldump -h "$P0" -uroot -p"$ROOT_PASSWORD" \
+                --single-transaction --source-data=2 --all-databases > /tmp/db.sql
+              LOG_FILE=$(grep -oE "SOURCE_LOG_FILE='[^']+'|MASTER_LOG_FILE='[^']+'" /tmp/db.sql | head -1 | cut -d"'" -f2)
+              LOG_POS=$(grep -oE "SOURCE_LOG_POS=[0-9]+|MASTER_LOG_POS=[0-9]+" /tmp/db.sql | head -1 | cut -d= -f2)
+              echo "replica-init: coordinates $LOG_FILE $LOG_POS"
+
+              echo "replica-init: restoring into mariadb-1"
+              mariadb -h "$P1" -uroot -p"$ROOT_PASSWORD" < /tmp/db.sql
+
+              echo "replica-init: pointing replication"
+              mariadb -h "$P1" -uroot -p"$ROOT_PASSWORD" -e \
+                "CHANGE REPLICATION SOURCE TO
+                   SOURCE_HOST='${P0}', SOURCE_USER='repl', SOURCE_PASSWORD='${REPL_PASSWORD}',
+                   SOURCE_LOG_FILE='${LOG_FILE}', SOURCE_LOG_POS=${LOG_POS};
+                 START REPLICA;"
+
+              mariadb -h "$P1" -uroot -p"$ROOT_PASSWORD" -e "SHOW REPLICA STATUS\G" | grep -E "Running|Seconds_Behind"
+  {{- end }}

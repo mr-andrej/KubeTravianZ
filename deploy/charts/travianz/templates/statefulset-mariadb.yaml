@@ -1,5 +1,7 @@
-# MariaDB primary. Single writer; all game traffic goes to the primary
-# Service. The replica (doc 04) is added in a later iteration.
+# MariaDB primary (+ optional async replica across workers).
+# All game traffic targets the mariadb-primary Service. The replica exists for
+# survival (manual failover runbook), not read scaling: the game is write-heavy.
+# Binlog is OFF in the stock image, so we enable it with per-ordinal server-id.
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
@@ -8,8 +10,8 @@ metadata:
     {{- include "travianz.labels" . | nindent 4 }}
     app.kubernetes.io/component: mariadb
 spec:
-  serviceName: {{ .Release.Name }}-mariadb-primary
-  replicas: 1
+  serviceName: {{ .Release.Name }}-mariadb-headless
+  replicas: {{ ternary 2 1 .Values.mariadb.replica.enabled }}
   selector:
     matchLabels:
       {{- include "travianz.selectorLabels" . | nindent 6 }}
@@ -20,18 +22,29 @@ spec:
         {{- include "travianz.selectorLabels" . | nindent 8 }}
         app.kubernetes.io/component: mariadb
       annotations:
-        # Datadog autodiscovery: built-in MariaDB integration against the
-        # primary Service (user dd-agent, created once via init Job/admin).
+        # Datadog autodiscovery: built-in MySQL integration against the
+        # primary Service (identifier = container name, check name = mysql).
         ad.datadoghq.com/mariadb.check_names: '[ "mysql" ]'
         ad.datadoghq.com/mariadb.init_configs: '[ {} ]'
         ad.datadoghq.com/mariadb.instances: '[ { "host": "{{ include "travianz.mariadbHost" . }}", "user": "dd-agent", "pass": "ddmonitoring" } ]'
     spec:
+      {{- if .Values.mariadb.replica.enabled }}
+      affinity:
+        podAntiAffinity:
+          # primary and replica must land on different workers (different AZs)
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app.kubernetes.io/component: mariadb
+              topologyKey: kubernetes.io/hostname
+      {{- end }}
       containers:
         - name: mariadb
           image: {{ .Values.mariadb.image }}
+          command: [ "sh", "-c" ]
           args:
-            # legacy game code needs permissive SQL mode (compose parity)
-            - --sql_mode=
+            # server-id 1 for ordinal 0, 2 for ordinal 1; binlog per pod name.
+            - exec docker-entrypoint.sh mysqld --sql_mode= --server-id=$(( ${HOSTNAME##*-} + 1 )) --log-bin --log-basename=${HOSTNAME}-binlog
           env:
             - name: MARIADB_DATABASE
               value: {{ .Values.mariadb.auth.database | quote }}
@@ -74,6 +87,21 @@ spec:
           requests:
             storage: {{ .Values.mariadb.storageSize }}
 ---
+# Headless: stable pod DNS for replication (mariadb-0/1.<headless>)
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-mariadb-headless
+  labels:
+    {{- include "travianz.labels" . | nindent 4 }}
+    app.kubernetes.io/component: mariadb
+spec:
+  clusterIP: None
+  selector:
+    {{- include "travianz.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: mariadb
+---
+# Primary: the ONLY writer the game talks to.
 apiVersion: v1
 kind: Service
 metadata:
@@ -89,3 +117,24 @@ spec:
   selector:
     {{- include "travianz.selectorLabels" . | nindent 4 }}
     app.kubernetes.io/component: mariadb
+    statefulset.kubernetes.io/pod-name: {{ .Release.Name }}-mariadb-0
+---
+{{- if .Values.mariadb.replica.enabled }}
+# Replica: backups and manual failover only, no game traffic.
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-mariadb-replica
+  labels:
+    {{- include "travianz.labels" . | nindent 4 }}
+    app.kubernetes.io/component: mariadb
+spec:
+  type: ClusterIP
+  ports:
+    - port: 3306
+      targetPort: 3306
+  selector:
+    {{- include "travianz.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: mariadb
+    statefulset.kubernetes.io/pod-name: {{ .Release.Name }}-mariadb-1
+{{- end }}
