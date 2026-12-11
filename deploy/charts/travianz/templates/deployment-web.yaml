@@ -5,6 +5,8 @@ metadata:
   labels:
     {{- include "travianz.labels" . | nindent 4 }}
     app.kubernetes.io/component: web
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
 spec:
   replicas: {{ .Values.web.replicas }}
   strategy:
