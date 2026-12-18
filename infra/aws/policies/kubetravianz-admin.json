@@ -17,6 +17,12 @@
 			}
 		},
 		{
+			"Sid": "BudgetAlerts",
+			"Effect": "Allow",
+			"Action": "budgets:*",
+			"Resource": "*"
+		},
+		{
 			"Sid": "BackupBucketsOnly",
 			"Effect": "Allow",
 			"Action": "s3:*",
