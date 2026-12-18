@@ -4,6 +4,10 @@ kind: HorizontalPodAutoscaler
 metadata:
   name: {{ .Release.Name }}-web
   labels: {{- include "travianz.labels" . | nindent 4 }}
+  annotations:
+    # HPA can only be healthy once web pods are Ready and metrics-server has
+    # samples; it must sync after them or it gates the whole pipeline.
+    argocd.argoproj.io/sync-wave: "4"
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
