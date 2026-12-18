@@ -44,7 +44,7 @@ spec:
           command: [ "sh", "-c" ]
           args:
             # server-id 1 for ordinal 0, 2 for ordinal 1; binlog per pod name.
-            - exec docker-entrypoint.sh mysqld --sql_mode= --server-id=$(( ${HOSTNAME##*-} + 1 )) --log-bin --log-basename=${HOSTNAME}-binlog
+            - exec docker-entrypoint.sh mariadbd --sql_mode= --server-id=$(( ${HOSTNAME##*-} + 1 )) --log-bin --log-basename=${HOSTNAME}-binlog
           env:
             - name: MARIADB_DATABASE
               value: {{ .Values.mariadb.auth.database | quote }}
