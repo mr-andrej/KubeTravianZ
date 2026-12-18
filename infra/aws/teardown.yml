@@ -77,10 +77,10 @@
     - name: Delete DLM policy
       ansible.builtin.command: >
         aws dlm delete-lifecycle-policy --region {{ aws_region }}
-        --policy-id {{ (dlm_policies.stdout | from_json).policies
+        --policy-id {{ (dlm_policies.stdout | from_json).Policies
                         | selectattr('Description', '==', 'kubetravianz-nightly-snapshots')
                         | map(attribute='PolicyId') | first }}
-      when: ((dlm_policies.stdout | from_json).policies
+      when: ((dlm_policies.stdout | from_json).Policies
              | selectattr('Description', '==', 'kubetravianz-nightly-snapshots')
              | list | length) > 0
       failed_when: false
