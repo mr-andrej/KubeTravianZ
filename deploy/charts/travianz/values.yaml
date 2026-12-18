@@ -50,7 +50,7 @@ mariadb:
 
 # --- Web (php-apache) ---------------------------------------------------------
 web:
-  replicas: 2
+  replicas: 3
   resources:
     requests: { cpu: 100m, memory: 256Mi }
     limits:   { cpu: 500m, memory: 512Mi }
