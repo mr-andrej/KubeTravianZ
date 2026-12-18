@@ -1,0 +1,64 @@
+---
+# Scheduled stop/start of the cluster nodes (the teacher's cost checkbox:
+# "taches planifiees pour eteindre les machines"). EventBridge Scheduler with
+# universal EC2 targets; runs only when schedule_enabled is true.
+- name: Scheduler managed policy (stop/start our instances only)
+  amazon.aws.iam_managed_policy:
+    policy_name: kubetravianz-scheduler
+    region: "{{ aws_region }}"
+    state: present
+    policy:
+      Version: "2012-10-17"
+      Statement:
+        - Effect: Allow
+          Action: [ ec2:StopInstances, ec2:StartInstances, ec2:DescribeInstances ]
+          Resource: "*"
+          Condition:
+            StringEquals:
+              "aws:ResourceTag/Project": "{{ project }}"
+        - Effect: Allow
+          Action: [ ec2:DescribeInstances ]
+          Resource: "*"
+
+- name: Scheduler role
+  amazon.aws.iam_role:
+    name: kubetravianz-scheduler
+    region: "{{ aws_region }}"
+    assume_role_policy_document:
+      Version: "2012-10-17"
+      Statement:
+        - Effect: Allow
+          Principal: { Service: scheduler.amazonaws.com }
+          Action: sts:AssumeRole
+    managed_policies:
+      - "arn:aws:iam::{{ caller.account }}:policy/kubetravianz-scheduler"
+    state: present
+
+- name: Instance id list for the targets
+  ansible.builtin.set_fact:
+    schedule_instance_ids: "{{ ec2_instances.results | map(attribute='instances') | flatten | map(attribute='instance_id') | list }}"
+
+- name: Existing schedules
+  ansible.builtin.command: >
+    aws scheduler list-schedules --region {{ aws_region }}
+    --query "Schedules[?starts_with(Name,'kubetravianz-')].Name" --output text
+  register: existing_schedules
+  changed_when: false
+
+- name: Create/update stop and start schedules
+  ansible.builtin.command: >
+    aws scheduler {{ (item.name in existing_schedules.stdout.split()) | ternary('update-schedule', 'create-schedule') }}
+    --region {{ aws_region }}
+    --name {{ item.name }}
+    --schedule-expression "{{ item.cron }}"
+    --schedule-expression-timezone Europe/Paris
+    --flexible-time-window Mode=OFF
+    --state {{ (schedule_enabled | bool) | ternary('ENABLED', 'DISABLED') }}
+    --target '{{ {
+        "RoleArn": "arn:aws:iam::" + caller.account + ":role/kubetravianz-scheduler",
+        "Arn": "arn:aws:scheduler:::aws-sdk:ec2:" + item.action,
+        "Input": { "InstanceIds": schedule_instance_ids } | to_json
+      } | to_json }}'
+  loop:
+    - { name: kubetravianz-stop-nightly,  cron: "{{ schedule_stop_cron }}",  action: stopInstances }
+    - { name: kubetravianz-start-morning, cron: "{{ schedule_start_cron }}", action: startInstances }

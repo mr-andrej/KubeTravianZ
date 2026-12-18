@@ -38,6 +38,12 @@ backup_retention_days: 30
 
 snapshot_keep: 7
 
+# Nightly stop/start of cluster nodes (EventBridge Scheduler). Disabled by
+# default; flip schedule_enabled when the cluster is running hot for a while.
+schedule_enabled: false
+schedule_stop_cron: "cron(0 22 * * ? *)"     # 22:00 Europe/Paris
+schedule_start_cron: "cron(0 8 * * ? *)"     # 08:00 Europe/Paris
+
 # Admin SSH source. Set to your current public IP (curl ifconfig.me).
 # The playbooks refuse to open 0.0.0.0/0 for SSH.
 admin_cidr: "86.238.3.74/32"

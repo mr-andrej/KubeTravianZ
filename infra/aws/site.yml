@@ -35,6 +35,7 @@
     - efs
     - s3
     - dlm
+    - schedule
 
   post_tasks:
     - name: Summary
