@@ -21,6 +21,9 @@ spec:
           publicUrl: http://localhost:8082/
         ingress:
           enabled: false   # minikube: no LB to satisfy ingress health; port-forward instead
+        mariadb:
+          replica:
+            enabled: true
   destination:
     server: https://kubernetes.default.svc
     namespace: default
