@@ -19,6 +19,8 @@ spec:
           pullPolicy: IfNotPresent
         game:
           publicUrl: http://localhost:8082/
+        ingress:
+          enabled: false   # minikube: no LB to satisfy ingress health; port-forward instead
   destination:
     server: https://kubernetes.default.svc
     namespace: default
