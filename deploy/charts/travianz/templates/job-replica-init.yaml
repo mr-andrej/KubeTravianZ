@@ -73,7 +73,7 @@ spec:
               echo "replica-init: pointing replication"
               mariadb -h "$P1" -uroot -p"$ROOT_PASSWORD" -e \
                 "CHANGE MASTER TO
-                   SOURCE_HOST='${P0}', SOURCE_USER='repl', SOURCE_PASSWORD='${REPL_PASSWORD}',
+                   MASTER_HOST='${P0}', MASTER_USER='repl', MASTER_PASSWORD='${REPL_PASSWORD}',
                    MASTER_LOG_FILE='${LOG_FILE}', MASTER_LOG_POS=${LOG_POS};
                  START REPLICA;"
 
