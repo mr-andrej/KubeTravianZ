@@ -9,8 +9,32 @@
 
 param(
     [switch]$Teardown,
-    [switch]$Rebuild
+    [switch]$Rebuild,
+    [switch]$Stop,
+    [switch]$Start
 )
+
+$ErrorActionPreference = 'Stop'
+$Repo   = Split-Path $PSScriptRoot -Parent
+$Image  = 'kubetravianz-ansible'
+
+function Write-Step($msg) { Write-Host "`n==> $msg" -ForegroundColor Cyan }
+
+# --- Park/unpark (no Docker needed) ---------------------------------------------
+if ($Stop -or $Start) {
+    $ids = aws ec2 describe-instances --filters "Name=tag:Project,Values=KubeTravianZ" --region eu-west-3 --profile kubetravianz --query "Reservations[].Instances[].InstanceId" --output text
+    if (-not $ids) { Write-Host 'No instances found.'; exit 0 }
+    if ($Stop) {
+        Write-Step "Stopping instances: $ids"
+        aws ec2 stop-instances --instance-ids $ids --region eu-west-3 --profile kubetravianz | Out-Null
+        Write-Host 'Stopped. Compute billing paused (EBS + EIPs still bill ~13/mo).'
+    } else {
+        Write-Step "Starting instances: $ids"
+        aws ec2 start-instances --instance-ids $ids --region eu-west-3 --profile kubetravianz | Out-Null
+        Write-Host 'Starting. Cluster self-heals in ~5 min.'
+    }
+    exit 0
+}
 
 $ErrorActionPreference = 'Stop'
 $Repo   = Split-Path $PSScriptRoot -Parent
