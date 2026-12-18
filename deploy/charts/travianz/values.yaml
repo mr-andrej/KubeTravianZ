@@ -67,6 +67,12 @@ locks:
   storageClassName: ""   # "efs" in AWS; empty = cluster default for local tests
   storageSize: 1Gi
 
+# --- Backup CronJob ----------------------------------------------------------------
+backup:
+  enabled: false           # enable in AWS (needs EFS staging + S3 instance profile)
+  schedule: "17 3 * * *"   # nightly 03:17
+  bucket: ""               # e.g. kubetravianz-backups-<account-id>
+
 # --- Init Job ---------------------------------------------------------------------
 init:
   adminName: admin

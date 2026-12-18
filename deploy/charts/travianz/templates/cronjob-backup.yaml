@@ -1,0 +1,62 @@
+{{- if .Values.backup.enabled }}
+# Nightly logical backup: dump the REPLICA (never the primary) to the shared
+# EFS staging dir, then upload to S3 using the node instance profile
+# (no credentials in the pod).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ .Release.Name }}-backup
+  labels:
+    {{- include "travianz.labels" . | nindent 4 }}
+    app.kubernetes.io/component: backup
+spec:
+  schedule: {{ .Values.backup.schedule | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            {{- include "travianz.selectorLabels" . | nindent 12 }}
+            app.kubernetes.io/component: backup
+        spec:
+          restartPolicy: OnFailure
+          initContainers:
+            - name: dump
+              image: {{ .Values.mariadb.image }}
+              command: [ "sh", "-ec" ]
+              args:
+                - |
+                  TS=$(date +%Y%m%d-%H%M%S)
+                  mariadb-dump -h {{ .Release.Name }}-mariadb-{{ ternary "replica" "primary" .Values.mariadb.replica.enabled }} \
+                    -uroot -p"$ROOT_PASSWORD" --single-transaction --all-databases \
+                    | gzip > /backup/travianz-$TS.sql.gz
+                  ls -la /backup/
+              env:
+                - name: ROOT_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .Release.Name }}-secrets
+                      key: db-root-password
+              volumeMounts:
+                - name: staging
+                  mountPath: /backup
+          containers:
+            - name: upload
+              image: amazon/aws-cli:2.22.0
+              command: [ "sh", "-ec" ]
+              args:
+                - |
+                  for f in /backup/travianz-*.sql.gz; do
+                    aws s3 cp "$f" "s3://{{ .Values.backup.bucket }}/" && rm -f "$f"
+                  done
+              volumeMounts:
+                - name: staging
+                  mountPath: /backup
+          volumes:
+            - name: staging
+              persistentVolumeClaim:
+                claimName: {{ .Release.Name }}-locks   # EFS in AWS (RWX staging)
+{{- end }}
