@@ -50,6 +50,10 @@ spec:
               value: {{ .Values.mariadb.auth.database | quote }}
             - name: MARIADB_USER
               value: {{ .Values.mariadb.auth.user | quote }}
+            # root reachable from other pods (cluster-internal): the replica
+            # bootstrap Job dumps/restores via SQL over the pod network.
+            - name: MARIADB_ROOT_HOST
+              value: "%"
             - name: MARIADB_PASSWORD
               valueFrom:
                 secretKeyRef:
