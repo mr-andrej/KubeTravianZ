@@ -116,9 +116,13 @@ keeps them in different AZs). All game traffic targets the `mariadb-primary`
 Service; the replica exists for survival, not read scaling: the game is
 write-heavy and read-replica lag would show up as phantom game state.
 
-- Replication: classic binlog, bootstrapped by the init Job (snapshot primary,
-  then `CHANGE REPLICATION SOURCE TO` on the replica), verified by a Datadog
-  check on `Seconds_Behind_Source`.
+- Replication: classic binlog, live and verified (write on primary, read on
+  replica, lag 0 s). The primary enables `log-bin` with per-ordinal server-id
+  (mariadb-0=1, mariadb-1=2); a hook Job (`job-replica-init`) creates the repl
+  user, dumps the primary with `--master-data=2` coordinates, restores into
+  the replica, and starts replication with `CHANGE MASTER TO`. Idempotent:
+  exits early when replication already runs, resets any half-configured slave.
+  Verified by a Datadog check on `Seconds_Behind_Master`.
 - Failover is **manual, runbooked** (`kubectl` + `STOP REPLICA`/`RESET
   BINARY LOGS AND GTIDS`, repoint the primary Service selector, ~5 min). With
   3 fixed nodes there is no quorum for safe auto-failover: a wrong
