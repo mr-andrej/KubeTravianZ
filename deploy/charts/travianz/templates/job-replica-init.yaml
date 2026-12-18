@@ -41,8 +41,8 @@ spec:
           command: [ "bash", "-ec" ]
           args:
             - |
-              P0="mariadb-0.${HEADLESS}"
-              P1="mariadb-1.${HEADLESS}"
+              P0="{{ .Release.Name }}-mariadb-0.${HEADLESS}"
+              P1="{{ .Release.Name }}-mariadb-1.${HEADLESS}"
 
               echo "replica-init: waiting for both pods"
               for host in "$P0" "$P1"; do
